@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
+    android:background="@drawable/momtugbackgroundtrans"
     tools:context=".ui.MainActivity">
 
     <!-- Guidelines horizontais -->
@@ -41,14 +41,15 @@
         android:id="@+id/textView_main_logoMomentumRT"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Momentum RT"
-        android:fontFamily=""
+        android:text="Momentum TUG"
+        android:fontFamily="@font/poppins"
         android:textSize="25sp"
-        android:textColor="@color/black"
+        android:textColor="@color/momentumblue"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/imageView_main_logoMomentumRT"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintHorizontal_bias="0.2"
+        app:layout_constraintVertical_bias="0.6"
+        app:layout_constraintHorizontal_bias="0.8"
         app:layout_constraintBottom_toTopOf="@id/guideline_top_quarter"
 
 
@@ -58,199 +59,17 @@
         android:id="@+id/imageView_main_logoMomentumRT"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:foreground=""
-        app:layout_constraintStart_toEndOf="@id/textView_main_logoMomentumRT"
+        android:foreground="@drawable/logo"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@id/guideline_top_quarter"
         app:layout_constraintDimensionRatio="5:4"
-        app:layout_constraintWidth_percent="0.25"
-        app:layout_constraintHorizontal_bias="0"
-
-
-        />
-    <TextView
-        android:id="@+id/textView_main_participante"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Participante: "
-        android:fontFamily=""
-        android:textSize="20sp"
-        android:textColor="@color/black"
-        app:layout_constraintStart_toStartOf="@id/textView_main_logoMomentumRT"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0"
-        app:layout_constraintTop_toBottomOf="@id/guideline_top_quarter"
-        />
-
-    <EditText
-        android:id="@+id/editText_main_inputParticipante"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="20dp"
-        android:background=""
-        android:hint="Inserir"
-        android:text="Participante"
-        android:textColor="@color/black"
-        android:gravity="center"
-        android:padding="8dp"
-        android:inputType="textPersonName"
-
-        app:layout_constraintTop_toTopOf="@id/textView_main_participante"
-        app:layout_constraintBottom_toBottomOf="@id/textView_main_participante"
-        app:layout_constraintStart_toEndOf="@id/textView_main_participante"
-        app:layout_constraintWidth_percent="0.4"
-        app:layout_constraintDimensionRatio="5:1.5"
-        app:layout_constraintHorizontal_bias="0"
-        />
-
-    <TextView
-        android:id="@+id/textView_main_tentativas"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Tentativas: "
-        android:fontFamily=""
-        android:textSize="20sp"
-        android:textColor="@color/black"
-        app:layout_constraintStart_toStartOf="@id/textView_main_logoMomentumRT"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0"
-        app:layout_constraintTop_toBottomOf="@id/textView_main_participante"
-        app:layout_constraintBottom_toTopOf="@id/textView_main_selecioneEstimulo"
-
-        />
-
-    <NumberPicker
-        android:id="@+id/numberPicker_main_tentativas"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="20dp"
-        android:background=""
-        android:gravity="center"
-        android:focusable="true"
-        android:focusableInTouchMode="true"
-
-        app:layout_constraintStart_toEndOf="@id/textView_main_tentativas"
-        app:layout_constraintTop_toTopOf="@id/textView_main_tentativas"
-        app:layout_constraintBottom_toBottomOf="@id/textView_main_tentativas"
-        app:layout_constraintHorizontal_bias="0"
-        app:layout_constraintWidth_percent="0.2"
-        app:layout_constraintDimensionRatio="3:2"
-        />
-
-    <TextView
-        android:id="@+id/textView_main_selecioneEstimulo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Selecione o estímulo"
-        android:fontFamily=""
-        android:textSize="20sp"
-        android:textColor="@color/black"
-        app:layout_constraintTop_toBottomOf="@id/textView_main_tentativas"
-        app:layout_constraintStart_toStartOf="@id/textView_main_logoMomentumRT"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/guideline_middle"
-        app:layout_constraintHorizontal_bias="0"
-        />
-
-    <ImageButton
-        android:id="@+id/imageButton_main_som"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:scaleType="centerInside"
-        android:background="?attr/selectableItemBackgroundBorderless"
-
-        android:src=""
-        app:layout_constraintEnd_toStartOf="@+id/imageButton_main_vibracao"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/textView_main_selecioneEstimulo"
-        app:layout_constraintDimensionRatio="1:1"
         app:layout_constraintWidth_percent="0.3"
+        app:layout_constraintHorizontal_bias="0.1"
+        app:layout_constraintVertical_bias="0.6"
 
-        />
 
-    <ImageButton
-        android:id="@+id/imageButton_main_vibracao"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:scaleType="centerInside"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:src=""
-
-        app:layout_constraintBottom_toBottomOf="@id/imageButton_main_som"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/imageButton_main_som"
-        app:layout_constraintTop_toTopOf="@id/imageButton_main_som"
-        app:layout_constraintDimensionRatio="1:1"
-        app:layout_constraintWidth_percent="0.3"
-        />
-
-    <TextView
-        android:id="@+id/textView_main_duracaoEstimulo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Duração (ms): "
-        android:fontFamily=""
-        android:textSize="20sp"
-        android:textColor="@color/black"
-        app:layout_constraintStart_toStartOf="@id/textView_main_logoMomentumRT"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0"
-        app:layout_constraintTop_toBottomOf="@id/imageButton_main_som"
-        app:layout_constraintBottom_toTopOf="@id/textView_main_amplitudeVib"
-
-        />
-
-    <NumberPicker
-        android:id="@+id/numberPicker_main_duracaoEstimulo"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="20dp"
-        android:background=""
-        android:gravity="center"
-        android:focusable="true"
-        android:focusableInTouchMode="true"
-
-        app:layout_constraintStart_toEndOf="@id/textView_main_duracaoEstimulo"
-        app:layout_constraintTop_toTopOf="@id/textView_main_duracaoEstimulo"
-        app:layout_constraintBottom_toBottomOf="@id/textView_main_duracaoEstimulo"
-        app:layout_constraintHorizontal_bias="0"
-        app:layout_constraintWidth_percent="0.2"
-        app:layout_constraintDimensionRatio="3:2"
-        />
-
-    <TextView
-        android:id="@+id/textView_main_amplitudeVib"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Amplitude: "
-        android:fontFamily=""
-        android:textSize="20sp"
-        android:textColor="@color/black"
-        app:layout_constraintStart_toStartOf="@id/textView_main_logoMomentumRT"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0"
-        app:layout_constraintTop_toBottomOf="@id/textView_main_duracaoEstimulo"
-        app:layout_constraintBottom_toTopOf="@id/button_main_iniciarRegistro"
-
-        />
-
-    <NumberPicker
-        android:id="@+id/numberPicker_main_amplitudeVib"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="20dp"
-        android:background=""
-        android:gravity="center"
-        android:focusable="true"
-        android:focusableInTouchMode="true"
-
-        app:layout_constraintStart_toEndOf="@id/textView_main_amplitudeVib"
-        app:layout_constraintTop_toTopOf="@id/textView_main_amplitudeVib"
-        app:layout_constraintBottom_toBottomOf="@id/textView_main_amplitudeVib"
-        app:layout_constraintHorizontal_bias="0"
-        app:layout_constraintWidth_percent="0.2"
-        app:layout_constraintDimensionRatio="3:2"
         />
 
     <Button
@@ -258,7 +77,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Iniciar registro"
-        android:textColor="@color/black"
+        android:textColor="@color/momentumblue"
         android:fontFamily=""
         android:textSize="20sp"
         android:background=""
