@@ -74,9 +74,29 @@
 
     <Button
         android:id="@+id/button_main_oque"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        app:layout_constraintWidth_percent="0.8"
+        android:background="@drawable/rounded_background"
+        android:fontFamily="@font/poppins_semibold"
         android:text="O que é o TUG?"
+        android:textAllCaps="false"
+        android:textColor="@color/momentumblue"
+        android:textSize="20sp"
+        app:backgroundTint="@null"
+
+        app:layout_constraintBottom_toBottomOf="@id/guideline_middle"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/guideline_top_quarter"
+        app:layout_constraintVertical_bias="0.7" />
+
+    <Button
+        android:id="@+id/button_main_instru"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintWidth_percent="0.8"
+        android:text="Instruções"
         android:textColor="@color/momentumblue"
         android:fontFamily="@font/poppins_semibold"
         android:textSize="20sp"
@@ -86,8 +106,26 @@
 
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="@id/guideline_middle"
-        app:layout_constraintTop_toBottomOf="@id/guideline_top_quarter"
+        app:layout_constraintBottom_toTopOf="@id/button_main_rodar"
+        app:layout_constraintTop_toBottomOf="@id/button_main_oque"/>
+
+    <Button
+        android:id="@+id/button_main_rodar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintWidth_percent="0.8"
+        android:text="Rodar o teste"
+        android:textColor="@color/momentumblue"
+        android:fontFamily="@font/poppins_semibold"
+        android:textSize="20sp"
+        android:background="@drawable/rounded_background"
+        app:backgroundTint="@null"
+        android:textAllCaps="false"
+
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/button_main_instru"
+        app:layout_constraintTop_toBottomOf="@id/guideline_bottom_quarter"
         app:layout_constraintVertical_bias="0.7"
         />
 

@@ -1,6 +1,6 @@
 <!-- res/drawable/rounded_background.xml -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#450070C0" /> <!-- Cor de fundo -->
+    <solid android:color="#fff2cc" /> <!-- Cor de fundo -->
     <corners android:radius="16dp" /> <!-- Bordas arredondadas -->
-    <stroke android:width="2dp" android:color="#450070C0" /> <!-- Borda -->
+    <stroke android:width="2dp" android:color="@color/black" /> <!-- Borda -->
 </shape>
