@@ -28,6 +28,12 @@
             android:theme="@style/FullscreenTheme"
             />
 
+        <activity
+            android:name=".ui.SensorsActivity"
+            android:exported="false"
+            android:theme="@style/FullscreenTheme"
+            />
+
     </application>
 
 
