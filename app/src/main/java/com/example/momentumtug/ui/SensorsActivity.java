@@ -3,6 +3,8 @@ package com.example.momentumtug.ui;
 import static android.widget.Toast.makeText;
 
 import android.app.AlertDialog;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.hardware.Sensor;
@@ -10,8 +12,10 @@ import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.provider.MediaStore;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -30,6 +34,9 @@ import com.example.momentumtug.utility.DataManager.SensorViewModel;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.SimpleDateFormat;
@@ -85,7 +92,7 @@ public class SensorsActivity extends AppCompatActivity {
         View decorView = getWindow().getDecorView();
         int uiOptions = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN;
         decorView.setSystemUiVisibility(uiOptions);
-        setContentView(R.layout.activity_main);
+        setContentView(R.layout.activity_sensors);
 
         //preparações
 
@@ -131,6 +138,8 @@ public class SensorsActivity extends AppCompatActivity {
     private void iniciarLeitura(){
         startTime = System.nanoTime();
         startSensorReading();
+        buttonAction.setText("Encerrar");
+        rodando = true;
     }
 
     private void startSensorReading(){
@@ -154,8 +163,10 @@ public class SensorsActivity extends AppCompatActivity {
     }
 
     private void stopSensorReading(){
-        sensorManager.unregisterListener(acelListener);
-        sensorManager.unregisterListener(gyroListener);
+        if (sensorManager != null) {
+            sensorManager.unregisterListener(acelListener);
+            sensorManager.unregisterListener(gyroListener);
+        }
         sensorViewModel.resetar();
     }
 
@@ -207,79 +218,124 @@ public class SensorsActivity extends AppCompatActivity {
     };
 
     public void taskEnd(){
+        rodando = false;
         saveFiles();
-        startActivity(new Intent(this, ResultsActivity.class));
-        finish();
+        stopSensorReading();
 
     }
 
-    private void saveFiles(){
-
+    private void saveFiles() {
         try {
-            // prepara pasta RegistrosMS em Downloads
-            File downloadsDir = Environment.getExternalStoragePublicDirectory(
-                    Environment.DIRECTORY_DOWNLOADS);
-            File registrosDir = new File(downloadsDir, "RegistrosMS");
-            if (!registrosDir.exists()) registrosDir.mkdirs();
-
-            String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss",
-                    Locale.getDefault()).format(new Date());
-            Intent shareIntent = new Intent(Intent.ACTION_SEND_MULTIPLE);
-            shareIntent.setType("*/*");
-
+            String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
             String nome = "teste";
+            String folder = "RegistrosMS"; // subpasta dentro de Downloads
 
-                // acel data csv e txt
-                File arquivoAcel = new File(registrosDir,
-                        nome + "_acelData_" + timestamp + ".csv");
-                FileWriter writer = new FileWriter(arquivoAcel);
-                writer.write(acelData.toString()); writer.close();
+            dadosUris.clear(); // garante lista limpa
 
-                File arquivoAcelTxt = new File(registrosDir, nome + "_acelData_" + timestamp + ".txt");
-                FileWriter writerTxt = new FileWriter(arquivoAcelTxt);
-                writerTxt.write(acelData.toString()); writerTxt.close();
-                dadosUris.add(FileProvider.getUriForFile(this,
-                        getPackageName() + ".fileprovider", arquivoAcelTxt));
+            // Acelerômetro
+            Uri uriAcelCsv = salvarTextoEmDownloads(
+                    folder,
+                    nome + "_acelData_" + timestamp + ".csv",
+                    "text/csv",
+                    acelData.toString()
+            );
+            dadosUris.add(uriAcelCsv);
 
+            Uri uriAcelTxt = salvarTextoEmDownloads(
+                    folder,
+                    nome + "_acelData_" + timestamp + ".txt",
+                    "text/plain",
+                    acelData.toString()
+            );
+            dadosUris.add(uriAcelTxt);
 
-                dadosUris.add(FileProvider.getUriForFile(this,
-                        getPackageName() + ".fileprovider", arquivoAcel));
-                // acel stats
-                File statsAcel = new File(registrosDir,
-                        nome + "_acelStats_" + timestamp + ".csv");
-                FileWriter writerStats = new FileWriter(statsAcel);
-                writerStats.write(dataAcel.gerarRelatorioCsv("Acelerômetro")); writerStats.close();
-                dadosUris.add(FileProvider.getUriForFile(this,
-                        getPackageName() + ".fileprovider", statsAcel));
+            Uri uriAcelStats = salvarTextoEmDownloads(
+                    folder,
+                    nome + "_acelStats_" + timestamp + ".csv",
+                    "text/csv",
+                    dataAcel.gerarRelatorioCsv("Acelerômetro")
+            );
+            dadosUris.add(uriAcelStats);
 
-                // gyro data csv e txt
-                File arquivoGyro = new File(registrosDir,
-                        nome + "_gyroData_" + timestamp + ".csv");
-                FileWriter writer2 = new FileWriter(arquivoGyro);
-                writer2.write(gyroData.toString()); writer2.close();
+            // Giroscópio
+            Uri uriGyroCsv = salvarTextoEmDownloads(
+                    folder,
+                    nome + "_gyroData_" + timestamp + ".csv",
+                    "text/csv",
+                    gyroData.toString()
+            );
+            dadosUris.add(uriGyroCsv);
 
-                File arquivoGyroTxt = new File(registrosDir, nome + "_gyroData_" + timestamp + ".txt");
-                FileWriter writerGyroTxt = new FileWriter(arquivoGyroTxt);
-                writerGyroTxt.write(gyroData.toString()); writerGyroTxt.close();
-                dadosUris.add(FileProvider.getUriForFile(this,
-                        getPackageName() + ".fileprovider", arquivoGyroTxt));
+            Uri uriGyroTxt = salvarTextoEmDownloads(
+                    folder,
+                    nome + "_gyroData_" + timestamp + ".txt",
+                    "text/plain",
+                    gyroData.toString()
+            );
+            dadosUris.add(uriGyroTxt);
 
-                dadosUris.add(FileProvider.getUriForFile(this,
-                        getPackageName() + ".fileprovider", arquivoGyro));
-                // gyro stats
-                File statsGyro = new File(registrosDir,
-                        nome + "_gyroStats_" + timestamp + ".csv");
-                FileWriter writerStatsGyro = new FileWriter(statsGyro);
-                writerStatsGyro.write(dataGyro.gerarRelatorioCsv("Giroscópio")); writerStatsGyro.close();
-                dadosUris.add(FileProvider.getUriForFile(this,
-                        getPackageName() + ".fileprovider", statsGyro));
-        } catch (IOException e) {
-            makeText(getApplicationContext(), "Error saving files", Toast.LENGTH_SHORT).show();
+            Uri uriGyroStats = salvarTextoEmDownloads(
+                    folder,
+                    nome + "_gyroStats_" + timestamp + ".csv",
+                    "text/csv",
+                    dataGyro.gerarRelatorioCsv("Giroscópio")
+            );
+            dadosUris.add(uriGyroStats);
+
+            Toast.makeText(this, "Arquivos salvos em Downloads/" + folder, Toast.LENGTH_LONG).show();
+
+        } catch (Exception e) {
+            Toast.makeText(this, "Erro ao salvar: " + e.getClass().getSimpleName(), Toast.LENGTH_LONG).show();
             e.printStackTrace();
         }
-
-
     }
+
+    private Uri salvarTextoEmDownloads(String relativeDir, String fileName, String mimeType, String content)
+            throws IOException {
+
+        ContentResolver resolver = getContentResolver();
+        ContentValues values = new ContentValues();
+
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
+        values.put(MediaStore.MediaColumns.MIME_TYPE, mimeType);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            // Android 10+ (Scoped Storage)
+            values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + relativeDir);
+            values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+        } else {
+            // Android 9- (precisa de permissão WRITE_EXTERNAL_STORAGE em runtime)
+            File downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+            File dir = new File(downloads, relativeDir);
+            if (!dir.exists()) dir.mkdirs();
+            File outFile = new File(dir, fileName);
+            values.put(MediaStore.MediaColumns.DATA, outFile.getAbsolutePath());
+        }
+
+        Uri collection = null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+        }
+        Uri uri = resolver.insert(collection, values);
+        if (uri == null) throw new IOException("Falha ao criar item no MediaStore: " + fileName);
+
+        try (OutputStream os = resolver.openOutputStream(uri);
+             OutputStreamWriter writer = new OutputStreamWriter(os, StandardCharsets.UTF_8)) {
+            writer.write(content);
+            writer.flush();
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            values.clear();
+            values.put(MediaStore.MediaColumns.IS_PENDING, 0);
+            resolver.update(uri, values, null, null);
+        }
+
+        return uri;
+    }
+
+
+
 
     @Override
     protected void onDestroy(){

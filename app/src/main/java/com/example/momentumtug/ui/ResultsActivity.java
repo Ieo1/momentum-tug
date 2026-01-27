@@ -1,4 +1,6 @@
 package com.example.momentumtug.ui;
 
-public class ResultsActivity {
+import androidx.appcompat.app.AppCompatActivity;
+
+public class ResultsActivity extends AppCompatActivity {
 }

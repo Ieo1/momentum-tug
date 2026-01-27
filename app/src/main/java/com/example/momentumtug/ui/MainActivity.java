@@ -1,6 +1,11 @@
 package com.example.momentumtug.ui;
 
 import android.Manifest;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.Intent;
+import android.hardware.Sensor;
+import android.hardware.SensorManager;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
@@ -37,7 +42,6 @@ public class MainActivity extends AppCompatActivity{
         setContentView(R.layout.activity_main);
 
         bindViews();
-        checkAllSensors();
 
         buttonOque.setOnClickListener(view -> {
 
@@ -48,7 +52,33 @@ public class MainActivity extends AppCompatActivity{
         });
 
         buttonRodar.setOnClickListener(view -> {
+            boolean hasAcel = hasAccelerometer();
+            boolean hasGyro = hasGyroscope();
 
+            if (!hasAcel && !hasGyro) {
+                new AlertDialog.Builder(this)
+                        .setTitle("Sensores indisponíveis")
+                        .setMessage("Este aparelho não possui acelerômetro nem giroscópio. Não é possível executar a coleta.")
+                        .setPositiveButton("OK", null)
+                        .show();
+                return;
+            }
+
+            // Se aceitar executar com 1 sensor (recomendado):
+            if (!hasAcel || !hasGyro) {
+                String msg = "Este aparelho não possui todos os sensores.\n\n" +
+                        "Acelerômetro: " + (hasAcel ? "OK" : "NÃO") + "\n" +
+                        "Giroscópio: " + (hasGyro ? "OK" : "NÃO") + "\n\n" +
+                        "Deseja continuar mesmo assim?";
+                new AlertDialog.Builder(this)
+                        .setTitle("Sensores detectados")
+                        .setMessage(msg)
+                        .setNegativeButton("Cancelar", null)
+                        .setPositiveButton("Continuar", (d, w) -> continuar(hasAcel, hasGyro))
+                        .show();
+            } else {
+                continuar(true, true);
+            }
         });
 
 
@@ -64,8 +94,25 @@ public class MainActivity extends AppCompatActivity{
 
     }
 
-    private void checkAllSensors(){
-
+    private void continuar(boolean hasAcel, boolean hasGyro){
+        Intent i = new Intent(this, SensorsActivity.class);
+        i.putExtra("HAS_ACEL", hasAcel);
+        i.putExtra("HAS_GYRO", hasGyro);
+        startActivity(i);
+        finish();
     }
+
+    private boolean hasAccelerometer() {
+        SensorManager sm = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+        if (sm == null) return false;
+        return sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null;
+    }
+
+    private boolean hasGyroscope() {
+        SensorManager sm = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+        if (sm == null) return false;
+        return sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null;
+    }
+
 
 }
