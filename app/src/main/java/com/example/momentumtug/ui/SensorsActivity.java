@@ -30,6 +30,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.momentumtug.R;
 import com.example.momentumtug.utility.DataManager.SensorDataCollector;
 import com.example.momentumtug.utility.DataManager.SensorViewModel;
+import com.example.momentumtug.utility.DataManager.TaskData;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -222,6 +223,18 @@ public class SensorsActivity extends AppCompatActivity {
         saveFiles();
         stopSensorReading();
 
+        // Passa os dados para o TaskData e inicia a ResultsActivity
+        TaskData.getInstance().setAcelData(
+                dataAcel.gerarRelatorioCsv("Acelerômetro"),
+                acelData.toString()
+        );
+        TaskData.getInstance().setGyroData(
+                dataGyro.gerarRelatorioCsv("Giroscópio"),
+                gyroData.toString()
+        );
+        
+        Intent intent = new Intent(this, ResultsActivity.class);
+        startActivity(intent);
     }
 
     private void saveFiles() {

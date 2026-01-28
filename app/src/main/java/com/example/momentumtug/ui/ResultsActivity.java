@@ -1,6 +1,41 @@
 package com.example.momentumtug.ui;
 
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
+import com.example.momentumtug.R;
+import com.example.momentumtug.utility.Graphic.TimeSeriesPoint;
+import com.example.momentumtug.utility.DataManager.DataTransform;
+import com.example.momentumtug.utility.DataManager.TaskData;
+import com.example.momentumtug.utility.Graphic.GraphView;
+
+import java.util.List;
 
 public class ResultsActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_results);
+
+        GraphView graphView = findViewById(R.id.graph_view);
+        TextView tvStats = findViewById(R.id.tv_stats);
+        Button btnBack = findViewById(R.id.btn_back);
+
+        // Get gyroscope data from TaskData singleton for processing and plotting
+        String gyroRawData = TaskData.getInstance().getCsvBrutoGyro();
+
+        if (gyroRawData != null) {
+            // Perform transformation on Gyroscope data
+            List<TimeSeriesPoint> processedPoints = DataTransform.getNormalizedMagnitudeSeries(gyroRawData);
+            
+            graphView.setData(processedPoints);
+            tvStats.setText("Pontos do Giroscópio processados: " + processedPoints.size());
+        } else {
+            tvStats.setText("Nenhum dado de giroscópio encontrado para processar.");
+        }
+
+        btnBack.setOnClickListener(v -> finish());
+    }
 }
