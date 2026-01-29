@@ -74,18 +74,18 @@ public class ResultsActivity extends AppCompatActivity {
         StringBuilder sb = new StringBuilder();
         
         // 1 a 5: Apenas valor de tempo (diferenças)
-        sb.append(String.format(Locale.US, "1. Duração total: %.2f ms\n", pFim.getTime() - pInicio.getTime()));
-        sb.append(String.format(Locale.US, "2. Tempo de subida: %.2f ms\n", pG0.getTime() - pInicio.getTime()));
-        sb.append(String.format(Locale.US, "3. Tempo de ida: %.2f ms\n", pG1.getTime() - pG0.getTime()));
-        sb.append(String.format(Locale.US, "4. Tempo de retorno: %.2f ms\n", pG2.getTime() - pG1.getTime()));
-        sb.append(String.format(Locale.US, "5. Tempo de descida: %.2f ms\n", pFim.getTime() - pG2.getTime()));
+        sb.append(String.format(Locale.US, "Duração total: %.2f ms\n", pFim.getTime() - pInicio.getTime()));
+        sb.append(String.format(Locale.US, "Tempo de subida: %.2f ms\n", pG0.getTime() - pInicio.getTime()));
+        sb.append(String.format(Locale.US, "Tempo de ida: %.2f ms\n", pG1.getTime() - pG0.getTime()));
+        sb.append(String.format(Locale.US, "Tempo de retorno: %.2f ms\n", pG2.getTime() - pG1.getTime()));
+        sb.append(String.format(Locale.US, "Tempo de descida: %.2f ms\n", pFim.getTime() - pG2.getTime()));
 
         sb.append("\n");
 
         // 6 a 8: Tempo e Magnitude
-        sb.append(String.format(Locale.US, "6. G0: T=%.2f ms, Mag=%.4f\n", pG0.getTime(), pG0.getValue()));
-        sb.append(String.format(Locale.US, "7. G1: T=%.2f ms, Mag=%.4f\n", pG1.getTime(), pG1.getValue()));
-        sb.append(String.format(Locale.US, "8. G2: T=%.2f ms, Mag=%.4f\n", pG2.getTime(), pG2.getValue()));
+        sb.append(String.format(Locale.US, "G0: T=%.2f ms, Mag=%.4f\n", pG0.getTime(), pG0.getValue()));
+        sb.append(String.format(Locale.US, "G1: T=%.2f ms, Mag=%.4f\n", pG1.getTime(), pG1.getValue()));
+        sb.append(String.format(Locale.US, "G2: T=%.2f ms, Mag=%.4f\n", pG2.getTime(), pG2.getValue()));
 
         tv.setText(sb.toString());
     }
