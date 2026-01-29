@@ -27,11 +27,13 @@ public class ResultsActivity extends AppCompatActivity {
         String gyroRawData = TaskData.getInstance().getCsvBrutoGyro();
 
         if (gyroRawData != null) {
-            // Perform transformation on Gyroscope data
-            List<TimeSeriesPoint> processedPoints = DataTransform.getNormalizedMagnitudeSeries(gyroRawData);
+            // Perform transformation and key point identification
+            DataTransform.ProcessedData processedData = DataTransform.getProcessedData(gyroRawData);
             
-            graphView.setData(processedPoints);
-            tvStats.setText("Pontos do Giroscópio processados: " + processedPoints.size());
+            graphView.setData(processedData.points);
+            graphView.setHighlightedPoints(processedData.keyPoints);
+            
+            tvStats.setText("Pontos do Giroscópio processados: " + processedData.points.size());
         } else {
             tvStats.setText("Nenhum dado de giroscópio encontrado para processar.");
         }
