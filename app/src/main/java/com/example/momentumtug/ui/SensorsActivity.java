@@ -10,10 +10,13 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
 import android.provider.MediaStore;
 import android.view.View;
 import android.view.WindowManager;
@@ -52,6 +55,23 @@ public class SensorsActivity extends AppCompatActivity {
     private Boolean rodando = false;
     private int inputFrequencia = 1000;
     private TextView tvFreqAcel, tvFreqGyro;
+
+    // Cronômetro
+    private TextView tvTimer;
+    private Handler timerHandler = new Handler();
+    private long timerStartTime = 0L;
+    private final Runnable updateTimerRunnable = new Runnable() {
+        @Override
+        public void run() {
+            long timeInMilliseconds = System.currentTimeMillis() - timerStartTime;
+            int seconds = (int) (timeInMilliseconds / 1000);
+            int minutes = seconds / 60;
+            seconds = seconds % 60;
+            int milliseconds = (int) (timeInMilliseconds % 1000) / 10;
+            tvTimer.setText(String.format(Locale.getDefault(), "%02d:%02d:%02d", minutes, seconds, milliseconds));
+            timerHandler.postDelayed(this, 10);
+        }
+    };
 
     private long getIntervaloGravacaoMs() {
         return 1000L / inputFrequencia;
@@ -98,6 +118,7 @@ public class SensorsActivity extends AppCompatActivity {
 
         tvFreqAcel = findViewById(R.id.textView_sensors_freqAcel);
         tvFreqGyro = findViewById(R.id.textView_sensors_freqGyro);
+        tvTimer = findViewById(R.id.tv_timer);
 
         sensorViewModel = new ViewModelProvider(this).get(SensorViewModel.class);
         sensorViewModel.getFreqAcel().observe(this, frequencia -> {
@@ -110,9 +131,21 @@ public class SensorsActivity extends AppCompatActivity {
 
     private void iniciarLeitura(){
         startTime = System.nanoTime();
+        timerStartTime = System.currentTimeMillis();
         startSensorReading();
         buttonAction.setText("Encerrar");
         rodando = true;
+
+        // Iniciar cronômetro
+        timerHandler.postDelayed(updateTimerRunnable, 0);
+
+        // Som/Bip após 5 segundos
+        timerHandler.postDelayed(() -> {
+            if (rodando) {
+                ToneGenerator toneGen = new ToneGenerator(AudioManager.STREAM_ALARM, 100);
+                toneGen.startTone(ToneGenerator.TONE_CDMA_EMERGENCY_RINGBACK, 500);
+            }
+        }, 5000);
     }
 
     private void startSensorReading(){
@@ -185,6 +218,7 @@ public class SensorsActivity extends AppCompatActivity {
 
     public void taskEnd(){
         rodando = false;
+        timerHandler.removeCallbacks(updateTimerRunnable);
         //saveFiles();
         stopSensorReading();
         TaskData.getInstance().setAcelData(dataAcel.gerarRelatorioCsv("Acelerômetro"), acelData.toString());
@@ -244,5 +278,6 @@ public class SensorsActivity extends AppCompatActivity {
     protected void onDestroy(){
         super.onDestroy();
         stopSensorReading();
+        timerHandler.removeCallbacks(updateTimerRunnable);
     }
 }

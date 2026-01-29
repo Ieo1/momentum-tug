@@ -1,5 +1,6 @@
 package com.example.momentumtug.ui;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
@@ -22,7 +23,6 @@ public class ResultsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_results);
 
         GraphView graphView = findViewById(R.id.graph_view);
-        TextView tvStats = findViewById(R.id.tv_stats);
         TextView tvResultsPoints = findViewById(R.id.tv_results_points);
         Button btnBack = findViewById(R.id.btn_back);
 
@@ -35,13 +35,13 @@ public class ResultsActivity extends AppCompatActivity {
             graphView.setData(processedData.points);
             graphView.setHighlightedPoints(processedData.keyPoints);
             
-            tvStats.setText("Pontos do Giroscópio processados: " + processedData.points.size());
+            //tvStats.setText("Pontos do Giroscópio processados: " + processedData.points.size());
 
             // Exibir resultados calculados
             displayCalculatedResults(processedData.keyPoints, tvResultsPoints);
 
         } else {
-            tvStats.setText("Nenhum dado de giroscópio encontrado para processar.");
+            //tvStats.setText("Nenhum dado de giroscópio encontrado para processar.");
         }
 
         btnBack.setOnClickListener(v -> {
@@ -90,6 +90,7 @@ public class ResultsActivity extends AppCompatActivity {
         tv.setText(sb.toString());
     }
 
+    @SuppressLint("GestureBackNavigation")
     @Override
     public void onBackPressed() {
         super.onBackPressed();
