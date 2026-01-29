@@ -24,16 +24,12 @@ public class ResultsActivity extends AppCompatActivity {
         GraphView graphView = findViewById(R.id.graph_view);
         TextView tvStats = findViewById(R.id.tv_stats);
         TextView tvResultsPoints = findViewById(R.id.tv_results_points);
-        TextView tvAnalysisParams = findViewById(R.id.tv_analysis_params);
         Button btnBack = findViewById(R.id.btn_back);
 
         TaskData config = TaskData.getInstance();
-
-        // Get gyroscope data from TaskData singleton for processing and plotting
         String gyroRawData = config.getCsvBrutoGyro();
 
         if (gyroRawData != null) {
-            // Perform transformation and key point identification
             DataTransform.ProcessedData processedData = DataTransform.getProcessedData(gyroRawData);
             
             graphView.setData(processedData.points);
@@ -41,11 +37,8 @@ public class ResultsActivity extends AppCompatActivity {
             
             tvStats.setText("Pontos do Giroscópio processados: " + processedData.points.size());
 
-            // Populate Results Points
-            displayResults(processedData.keyPoints, tvResultsPoints);
-
-            // Populate Analysis Parameters
-            displayParameters(config, tvAnalysisParams);
+            // Exibir resultados calculados
+            displayCalculatedResults(processedData.keyPoints, tvResultsPoints);
 
         } else {
             tvStats.setText("Nenhum dado de giroscópio encontrado para processar.");
@@ -60,43 +53,40 @@ public class ResultsActivity extends AppCompatActivity {
         });
     }
 
-    private void displayResults(List<TimeSeriesPoint> keyPoints, TextView tv) {
+    private void displayCalculatedResults(List<TimeSeriesPoint> keyPoints, TextView tv) {
         if (keyPoints == null || keyPoints.size() < 5) {
-            tv.setText("Dados de pontos chave insuficientes.");
+            tv.setText("Dados de pontos chave insuficientes para os cálculos.");
             return;
         }
 
-        String[] labels = {"Início", "Fim", "G0", "Pico 1", "Pico 2"};
-        // Note: identifyKeyPoints order is [Inicio, Fim, G0, Peak1, Peak2]
-        // But the user requested: Início, G0, Pico 1, Pico 2, Fim
-        int[] displayOrder = {0, 2, 3, 4, 1}; 
+        // Pontos na lista: [0:Inicio, 1:Fim, 2:G0, 3:G1 (Pico 1), 4:G2 (Pico 2)]
+        TimeSeriesPoint pInicio = keyPoints.get(0);
+        TimeSeriesPoint pFim = keyPoints.get(1);
+        TimeSeriesPoint pG0 = keyPoints.get(2);
+        TimeSeriesPoint pG1 = keyPoints.get(3);
+        TimeSeriesPoint pG2 = keyPoints.get(4);
 
-        StringBuilder sb = new StringBuilder();
-        for (int index : displayOrder) {
-            TimeSeriesPoint p = keyPoints.get(index);
-            String label = labels[index];
-            if (p != null) {
-                sb.append(String.format(Locale.US, "%s: T=%.2fms, Mag=%.4f\n", label, p.getTime(), p.getValue()));
-            } else {
-                sb.append(label).append(": Não identificado\n");
-            }
+        if (pInicio == null || pFim == null || pG0 == null || pG1 == null || pG2 == null) {
+            tv.setText("Alguns pontos chave não foram identificados.");
+            return;
         }
-        tv.setText(sb.toString());
-    }
 
-    private void displayParameters(TaskData config, TextView tv) {
         StringBuilder sb = new StringBuilder();
-        sb.append("K-means: ").append(config.getKmeansStates()).append(" estados\n");
-        sb.append("Estabilidade: S0=").append(config.getStabilityState0())
-          .append(", Outros=").append(config.getStabilityOther()).append("\n");
         
-        sb.append("Início: Look-back ").append(config.isLookbackStart() ? "Sim" : "Não");
-        if (config.isLookbackStart()) sb.append(" (").append(config.getLookbackStartSamples()).append(" amostras)");
+        // 1 a 5: Apenas valor de tempo (diferenças)
+        sb.append(String.format(Locale.US, "1. Duração total: %.2f ms\n", pFim.getTime() - pInicio.getTime()));
+        sb.append(String.format(Locale.US, "2. Tempo de subida: %.2f ms\n", pG0.getTime() - pInicio.getTime()));
+        sb.append(String.format(Locale.US, "3. Tempo de ida: %.2f ms\n", pG1.getTime() - pG0.getTime()));
+        sb.append(String.format(Locale.US, "4. Tempo de retorno: %.2f ms\n", pG2.getTime() - pG1.getTime()));
+        sb.append(String.format(Locale.US, "5. Tempo de descida: %.2f ms\n", pFim.getTime() - pG2.getTime()));
+
         sb.append("\n");
 
-        sb.append("Fim: Look-back ").append(config.isLookbackEnd() ? "Sim" : "Não");
-        if (config.isLookbackEnd()) sb.append(" (").append(config.getLookbackEndSamples()).append(" amostras)");
-        
+        // 6 a 8: Tempo e Magnitude
+        sb.append(String.format(Locale.US, "6. G0: T=%.2f ms, Mag=%.4f\n", pG0.getTime(), pG0.getValue()));
+        sb.append(String.format(Locale.US, "7. G1: T=%.2f ms, Mag=%.4f\n", pG1.getTime(), pG1.getValue()));
+        sb.append(String.format(Locale.US, "8. G2: T=%.2f ms, Mag=%.4f\n", pG2.getTime(), pG2.getValue()));
+
         tv.setText(sb.toString());
     }
 

@@ -303,10 +303,18 @@ public class DataTransform {
             // 4) Dois maiores picos entre G0 e o Fim
             if (g0Index < endIndex) {
                 List<Integer> peakIndices = findAllPeaks(points, g0Index + 1, endIndex);
+                // Sort by magnitude descending to find the 2 highest
                 Collections.sort(peakIndices, (a, b) -> Float.compare(points.get(b).getValue(), points.get(a).getValue()));
                 
-                if (peakIndices.size() >= 1) keyPoints.set(3, points.get(peakIndices.get(0)));
-                if (peakIndices.size() >= 2) keyPoints.set(4, points.get(peakIndices.get(1)));
+                List<Integer> topTwoIndices = new ArrayList<>();
+                if (peakIndices.size() >= 1) topTwoIndices.add(peakIndices.get(0));
+                if (peakIndices.size() >= 2) topTwoIndices.add(peakIndices.get(1));
+                
+                // Sort the top two indices chronologically (by index value)
+                Collections.sort(topTwoIndices);
+                
+                if (topTwoIndices.size() >= 1) keyPoints.set(3, points.get(topTwoIndices.get(0)));
+                if (topTwoIndices.size() >= 2) keyPoints.set(4, points.get(topTwoIndices.get(1)));
             }
         }
 

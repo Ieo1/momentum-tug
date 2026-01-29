@@ -18,8 +18,6 @@ import android.provider.MediaStore;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -55,10 +53,6 @@ public class SensorsActivity extends AppCompatActivity {
     private int inputFrequencia = 1000;
     private TextView tvFreqAcel, tvFreqGyro;
 
-    // UI elements for parameters
-    private EditText etKmeans, etStability0, etStabilityOther, etLookbackStartSamples, etLookbackEndSamples;
-    private CheckBox cbLookbackStart, cbLookbackEnd;
-
     private long getIntervaloGravacaoMs() {
         return 1000L / inputFrequencia;
     }
@@ -93,29 +87,9 @@ public class SensorsActivity extends AppCompatActivity {
         dataGyro = new SensorDataCollector(inputFrequencia);
         dadosUris = new ArrayList<>();
 
-        // Initialize UI for parameters
-        etKmeans = findViewById(R.id.et_kmeans_states);
-        etStability0 = findViewById(R.id.et_stability_0);
-        etStabilityOther = findViewById(R.id.et_stability_other);
-        etLookbackStartSamples = findViewById(R.id.et_lookback_start_samples);
-        etLookbackEndSamples = findViewById(R.id.et_lookback_end_samples);
-        cbLookbackStart = findViewById(R.id.cb_lookback_start);
-        cbLookbackEnd = findViewById(R.id.cb_lookback_end);
-
-        // Set default values in UI
-        TaskData config = TaskData.getInstance();
-        etKmeans.setText(String.valueOf(config.getKmeansStates()));
-        etStability0.setText(String.valueOf(config.getStabilityState0()));
-        etStabilityOther.setText(String.valueOf(config.getStabilityOther()));
-        etLookbackStartSamples.setText(String.valueOf(config.getLookbackStartSamples()));
-        etLookbackEndSamples.setText(String.valueOf(config.getLookbackEndSamples()));
-        cbLookbackStart.setChecked(config.isLookbackStart());
-        cbLookbackEnd.setChecked(config.isLookbackEnd());
-
         buttonAction = findViewById(R.id.button_sensors_action);
         buttonAction.setOnClickListener(v -> {
             if (!rodando){
-                saveParametersToTaskData();
                 iniciarLeitura();
             } else {
                 taskEnd();
@@ -132,21 +106,6 @@ public class SensorsActivity extends AppCompatActivity {
         sensorViewModel.getFreqGyro().observe(this, frequencia -> {
             tvFreqGyro.setText(String.format(Locale.getDefault(), "%.1f Hz", frequencia));
         });
-    }
-
-    private void saveParametersToTaskData() {
-        TaskData config = TaskData.getInstance();
-        try {
-            config.setKmeansStates(Integer.parseInt(etKmeans.getText().toString()));
-            config.setStabilityState0(Integer.parseInt(etStability0.getText().toString()));
-            config.setStabilityOther(Integer.parseInt(etStabilityOther.getText().toString()));
-            config.setLookbackStart(cbLookbackStart.isChecked());
-            config.setLookbackStartSamples(Integer.parseInt(etLookbackStartSamples.getText().toString()));
-            config.setLookbackEnd(cbLookbackEnd.isChecked());
-            config.setLookbackEndSamples(Integer.parseInt(etLookbackEndSamples.getText().toString()));
-        } catch (NumberFormatException e) {
-            Toast.makeText(this, "Erro nos parâmetros. Usando padrões.", Toast.LENGTH_SHORT).show();
-        }
     }
 
     private void iniciarLeitura(){
@@ -226,7 +185,7 @@ public class SensorsActivity extends AppCompatActivity {
 
     public void taskEnd(){
         rodando = false;
-        saveFiles();
+        //saveFiles();
         stopSensorReading();
         TaskData.getInstance().setAcelData(dataAcel.gerarRelatorioCsv("Acelerômetro"), acelData.toString());
         TaskData.getInstance().setGyroData(dataGyro.gerarRelatorioCsv("Giroscópio"), gyroData.toString());
