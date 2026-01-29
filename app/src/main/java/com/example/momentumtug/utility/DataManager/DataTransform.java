@@ -25,6 +25,8 @@ public class DataTransform {
      * Trnasformar dado bruto do CSV em serie normalizada e identificar pontos chave.
      */
     public static ProcessedData getProcessedData(String rawData) {
+        TaskData config = TaskData.getInstance();
+
         // 1. Receber dados
         List<RawSensorPoint> rawPoints = parseRawData(rawData);
         if (rawPoints.isEmpty()) return new ProcessedData(new ArrayList<>(), new ArrayList<>());
@@ -46,17 +48,17 @@ public class DataTransform {
 
         // --- Markov Chain & Segmentation ---
         
-        // Passo 1: K-means (7 estados)
-        float[] centroids = calculateKMeansCentroids(normalizedPoints, 7);
+        // Passo 1: K-means
+        float[] centroids = calculateKMeansCentroids(normalizedPoints, config.getKmeansStates());
         
         // Passo 2: Sequência discreta de estados
         int[] states = assignStates(normalizedPoints, centroids);
         
-        // Passo 3: Regra de estabilidade (10 valores no estado 0, 5 para outros)
-        int[] stableStates = applyStabilityRule(states);
+        // Passo 3: Regra de estabilidade
+        int[] stableStates = applyStabilityRule(states, config.getStabilityState0(), config.getStabilityOther());
         
-        // Passo 4: Identificação de pontos chave (Com separação e compensação de atraso)
-        List<TimeSeriesPoint> keyPoints = identifyKeyPoints(normalizedPoints, stableStates);
+        // Passo 4: Identificação de pontos chave
+        List<TimeSeriesPoint> keyPoints = identifyKeyPoints(normalizedPoints, stableStates, config);
 
         return new ProcessedData(normalizedPoints, keyPoints);
     }
@@ -237,12 +239,10 @@ public class DataTransform {
         return states;
     }
 
-    private static int[] applyStabilityRule(int[] states) {
+    private static int[] applyStabilityRule(int[] states, int threshold0, int thresholdOther) {
         int[] stableStates = new int[states.length];
         if (states.length == 0) return stableStates;
 
-        // Refined stability: change state only if it persists for a threshold
-        // threshold: 10 values for state 0, 5 values for other states
         int lastStable = states[0];
         int candidateState = states[0];
         int candidateCount = 0;
@@ -255,7 +255,7 @@ public class DataTransform {
                 candidateCount = 1;
             }
 
-            int threshold = (candidateState == 0) ? 10 : 5;
+            int threshold = (candidateState == 0) ? threshold0 : thresholdOther;
             if (candidateCount >= threshold) {
                 lastStable = candidateState;
             }
@@ -264,24 +264,30 @@ public class DataTransform {
         return stableStates;
     }
 
-    private static List<TimeSeriesPoint> identifyKeyPoints(List<TimeSeriesPoint> points, int[] stableStates) {
+    private static List<TimeSeriesPoint> identifyKeyPoints(List<TimeSeriesPoint> points, int[] stableStates, TaskData config) {
         List<TimeSeriesPoint> keyPoints = new ArrayList<>(Collections.nCopies(5, (TimeSeriesPoint)null));
         
-        // 1) Início: Compensar o atraso de 5 amostras da regra de estabilidade (look-back para o "anterior")
+        // 1) Início: look-back opcional
         int startIndex = -1;
         for (int i = 1; i < stableStates.length; i++) {
             if (stableStates[i-1] == 0 && stableStates[i] > 0) {
-                startIndex = Math.max(0, i - 4); 
+                startIndex = i;
+                if (config.isLookbackStart()) {
+                    startIndex = Math.max(0, i - config.getLookbackStartSamples());
+                }
                 keyPoints.set(0, points.get(startIndex));
                 break;
             }
         }
 
-        // 2) Fim: Compensar o atraso de 10 amostras da regra de estabilidade (look-back)
+        // 2) Fim: look-back opcional
         int endIndex = -1;
         for (int i = stableStates.length - 1; i > 0; i--) {
             if (stableStates[i] == 0 && stableStates[i-1] > 0) {
-                endIndex = Math.max(0, i - 9);
+                endIndex = i;
+                if (config.isLookbackEnd()) {
+                    endIndex = Math.max(0, i - config.getLookbackEndSamples());
+                }
                 keyPoints.set(1, points.get(endIndex));
                 break;
             }
