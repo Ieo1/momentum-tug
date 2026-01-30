@@ -22,9 +22,9 @@ public class DataTransform {
     }
 
     /**
-     * Trnasformar dado bruto do CSV em serie normalizada e identificar pontos chave.
+     * Trnasformar dado bruto do CSV em serie normalizada e identificar pontos chave (GIROSCÓPIO).
      */
-    public static ProcessedData getProcessedData(String rawData) {
+    public static ProcessedData getProcessedGyroData(String rawData) {
         TaskData config = TaskData.getInstance();
 
         // 1. Receber dados
@@ -40,34 +40,65 @@ public class DataTransform {
         // 4. Interpolação a 100Hz
         points = interpolate(points, 100.0f);
         
-        // 5. Passa-baixa (1.5Hz)
+        // 5. Passa-baixa (1.5Hz para Giroscópio)
         points = applyLowPassFilter(points, 1.5f, 100.0f);
         
         // 6. Normalizar [0, 1]
         List<TimeSeriesPoint> normalizedPoints = normalizeSeries(points);
 
         // --- Markov Chain & Segmentation ---
-        
-        // Passo 1: K-means
         float[] centroids = calculateKMeansCentroids(normalizedPoints, config.getKmeansStates());
-        
-        // Passo 2: Sequência discreta de estados
         int[] states = assignStates(normalizedPoints, centroids);
-        
-        // Passo 3: Regra de estabilidade
         int[] stableStates = applyStabilityRule(states, config.getStabilityState0(), config.getStabilityOther());
         
-        // Passo 4: Identificação de pontos chave
-        List<TimeSeriesPoint> keyPoints = identifyKeyPoints(normalizedPoints, stableStates, config);
+        // Passo 4: Identificação de pontos chave específicos do Giroscópio
+        List<TimeSeriesPoint> keyPoints = identifyGyroKeyPoints(normalizedPoints, stableStates, config);
 
         return new ProcessedData(normalizedPoints, keyPoints);
     }
 
     /**
-     * Mantido para compatibilidade, mas prefira getProcessedData.
+     * Transformar dado bruto do CSV em serie normalizada e identificar picos do ACELERÔMETRO
+     * dentro do intervalo definido pelo Giroscópio.
+     */
+    public static ProcessedData getProcessedAcelData(String rawData, float startTime, float endTime) {
+        // 1. Receber dados
+        List<RawSensorPoint> rawPoints = parseRawData(rawData);
+        if (rawPoints.isEmpty()) return new ProcessedData(new ArrayList<>(), new ArrayList<>());
+
+        // 2. Detrend
+        List<RawSensorPoint> detrendedPoints = applyDetrend(rawPoints);
+        
+        // 3. Magnitude
+        List<TimeSeriesPoint> points = calculateMagnitude(detrendedPoints);
+
+        // 4. Interpolação a 100Hz
+        points = interpolate(points, 100.0f);
+        
+        // 5. Passa-baixa (6.0Hz para Acelerômetro)
+        points = applyLowPassFilter(points, 6.0f, 100.0f);
+        
+        // 6. Normalizar [0, 1]
+        List<TimeSeriesPoint> normalizedPoints = normalizeSeries(points);
+
+        // Identificação de picos no intervalo do Giroscópio com restrição de janela de 2s
+        List<TimeSeriesPoint> keyPoints = identifyAcelKeyPointsInRange(normalizedPoints, startTime, endTime);
+
+        return new ProcessedData(normalizedPoints, keyPoints);
+    }
+
+    /**
+     * Mantido para compatibilidade, aponta para processamento de giroscópio.
+     */
+    public static ProcessedData getProcessedData(String rawData) {
+        return getProcessedGyroData(rawData);
+    }
+
+    /**
+     * Mantido para compatibilidade.
      */
     public static List<TimeSeriesPoint> getNormalizedMagnitudeSeries(String rawData) {
-        return getProcessedData(rawData).points;
+        return getProcessedGyroData(rawData).points;
     }
 
     // --- Data Models ---
@@ -186,38 +217,28 @@ public class DataTransform {
 
     // --- Markov Chain & Segmentation Methods ---
 
-    /**
-     * Simple K-means (1D) for k states.
-     */
     private static float[] calculateKMeansCentroids(List<TimeSeriesPoint> points, int k) {
         float[] centroids = new float[k];
-        // Initialize centroids uniformly between 0 and 1
         for (int i = 0; i < k; i++) centroids[i] = (float) i / (k - 1);
-
         int iterations = 10;
         for (int iter = 0; iter < iterations; iter++) {
             float[] sums = new float[k];
             int[] counts = new int[k];
-
             for (TimeSeriesPoint p : points) {
                 int nearest = 0;
                 float minDist = Math.abs(p.getValue() - centroids[0]);
                 for (int i = 1; i < k; i++) {
                     float dist = Math.abs(p.getValue() - centroids[i]);
-                    if (dist < minDist) {
-                        minDist = dist;
-                        nearest = i;
-                    }
+                    if (dist < minDist) { minDist = dist; nearest = i; }
                 }
                 sums[nearest] += p.getValue();
                 counts[nearest]++;
             }
-
             for (int i = 0; i < k; i++) {
                 if (counts[i] > 0) centroids[i] = sums[i] / counts[i];
             }
         }
-        java.util.Arrays.sort(centroids); // Ensure states correspond to value levels
+        java.util.Arrays.sort(centroids);
         return centroids;
     }
 
@@ -229,10 +250,7 @@ public class DataTransform {
             float minDist = Math.abs(val - centroids[0]);
             for (int j = 1; j < centroids.length; j++) {
                 float dist = Math.abs(val - centroids[j]);
-                if (dist < minDist) {
-                    minDist = dist;
-                    nearest = j;
-                }
+                if (dist < minDist) { minDist = dist; nearest = j; }
             }
             states[i] = nearest;
         }
@@ -242,103 +260,152 @@ public class DataTransform {
     private static int[] applyStabilityRule(int[] states, int threshold0, int thresholdOther) {
         int[] stableStates = new int[states.length];
         if (states.length == 0) return stableStates;
-
         int lastStable = states[0];
         int candidateState = states[0];
         int candidateCount = 0;
-
         for (int i = 0; i < states.length; i++) {
-            if (states[i] == candidateState) {
-                candidateCount++;
-            } else {
-                candidateState = states[i];
-                candidateCount = 1;
-            }
-
+            if (states[i] == candidateState) { candidateCount++; } 
+            else { candidateState = states[i]; candidateCount = 1; }
             int threshold = (candidateState == 0) ? threshold0 : thresholdOther;
-            if (candidateCount >= threshold) {
-                lastStable = candidateState;
-            }
+            if (candidateCount >= threshold) { lastStable = candidateState; }
             stableStates[i] = lastStable;
         }
         return stableStates;
     }
 
-    private static List<TimeSeriesPoint> identifyKeyPoints(List<TimeSeriesPoint> points, int[] stableStates, TaskData config) {
+    private static List<TimeSeriesPoint> identifyGyroKeyPoints(List<TimeSeriesPoint> points, int[] stableStates, TaskData config) {
         List<TimeSeriesPoint> keyPoints = new ArrayList<>(Collections.nCopies(5, (TimeSeriesPoint)null));
-        
-        // 1) Início: look-back opcional
-        int startIndex = -1;
-        for (int i = 1; i < stableStates.length; i++) {
-            if (stableStates[i-1] == 0 && stableStates[i] > 0) {
-                startIndex = i;
-                if (config.isLookbackStart()) {
-                    startIndex = Math.max(0, i - config.getLookbackStartSamples());
-                }
-                keyPoints.set(0, points.get(startIndex));
-                break;
-            }
+        int startIndex = findStartIndex(stableStates, config);
+        int endIndex = findEndIndex(stableStates, config);
+        if (startIndex == -1 || endIndex == -1 || startIndex >= endIndex) {
+            if (startIndex != -1) keyPoints.set(0, points.get(startIndex));
+            if (endIndex != -1) keyPoints.set(1, points.get(endIndex));
+            return keyPoints;
         }
+        keyPoints.set(0, points.get(startIndex));
+        keyPoints.set(1, points.get(endIndex));
 
-        // 2) Fim: look-back opcional
-        int endIndex = -1;
-        for (int i = stableStates.length - 1; i > 0; i--) {
-            if (stableStates[i] == 0 && stableStates[i-1] > 0) {
-                endIndex = i;
-                if (config.isLookbackEnd()) {
-                    endIndex = Math.max(0, i - config.getLookbackEndSamples());
-                }
-                keyPoints.set(1, points.get(endIndex));
-                break;
-            }
-        }
-
-        if (startIndex == -1 || endIndex == -1 || startIndex >= endIndex) return keyPoints;
-
-        // 3) G0: Primeiro pico após o Início
         int g0Index = findNextPeak(points, startIndex, endIndex);
         if (g0Index != -1) {
             keyPoints.set(2, points.get(g0Index));
-            
-            // 4) Dois maiores picos entre G0 e o Fim
-            if (g0Index < endIndex) {
-                List<Integer> peakIndices = findAllPeaks(points, g0Index + 1, endIndex);
-                // Sort by magnitude descending to find the 2 highest
-                Collections.sort(peakIndices, (a, b) -> Float.compare(points.get(b).getValue(), points.get(a).getValue()));
-                
-                List<Integer> topTwoIndices = new ArrayList<>();
-                if (peakIndices.size() >= 1) topTwoIndices.add(peakIndices.get(0));
-                if (peakIndices.size() >= 2) topTwoIndices.add(peakIndices.get(1));
-                
-                // Sort the top two indices chronologically (by index value)
-                Collections.sort(topTwoIndices);
-                
-                if (topTwoIndices.size() >= 1) keyPoints.set(3, points.get(topTwoIndices.get(0)));
-                if (topTwoIndices.size() >= 2) keyPoints.set(4, points.get(topTwoIndices.get(1)));
-            }
+            List<Integer> topTwo = findTopTwoPeaks(points, g0Index + 1, endIndex);
+            if (topTwo.size() >= 1) keyPoints.set(3, points.get(topTwo.get(0)));
+            if (topTwo.size() >= 2) keyPoints.set(4, points.get(topTwo.get(1)));
         }
-
         return keyPoints;
     }
 
-    private static int findNextPeak(List<TimeSeriesPoint> points, int start, int end) {
-        for (int i = start + 1; i < end - 1; i++) {
-            if (points.get(i).getValue() > points.get(i-1).getValue() && 
-                points.get(i).getValue() > points.get(i+1).getValue()) {
-                return i;
+    private static List<TimeSeriesPoint> identifyAcelKeyPointsInRange(List<TimeSeriesPoint> points, float startTime, float endTime) {
+        List<TimeSeriesPoint> keyPoints = new ArrayList<>(Collections.nCopies(2, (TimeSeriesPoint)null));
+        if (startTime < 0 || endTime < 0 || startTime >= endTime) return keyPoints;
+
+        int startIdx = -1, endIdx = -1;
+        for (int i = 0; i < points.size(); i++) {
+            if (startIdx == -1 && points.get(i).getTime() >= startTime) startIdx = i;
+            if (points.get(i).getTime() <= endTime) endIdx = i;
+        }
+
+        if (startIdx != -1 && endIdx != -1 && startIdx < endIdx) {
+            // Garantir limites para busca de picos locais
+            int searchStart = Math.max(1, startIdx);
+            int searchEnd = Math.min(points.size() - 2, endIdx);
+
+            List<Integer> allPeakIndices = new ArrayList<>();
+            for (int i = searchStart; i <= searchEnd; i++) {
+                if (points.get(i).getValue() > points.get(i - 1).getValue() && 
+                    points.get(i).getValue() > points.get(i + 1).getValue()) {
+                    allPeakIndices.add(i);
+                }
+            }
+            
+            if (allPeakIndices.isEmpty()) return keyPoints;
+            
+            // 1. Encontrar o pico de maior magnitude absoluta no intervalo
+            int bestIdx = allPeakIndices.get(0);
+            float maxVal = points.get(bestIdx).getValue();
+            for (int idx : allPeakIndices) {
+                if (points.get(idx).getValue() > maxVal) {
+                    maxVal = points.get(idx).getValue();
+                    bestIdx = idx;
+                }
+            }
+            TimeSeriesPoint p1 = points.get(bestIdx);
+            
+            // 2. Buscar o próximo maior fora da janela de 2s (2000ms)
+            int secondBestIdx = -1;
+            float secondMaxVal = -1;
+            float windowMs = 2000f; // Requisito: janela de 2s
+            
+            for (int idx : allPeakIndices) {
+                // Verificar se está fora da janela temporal de 2s em relação ao melhor pico
+                if (Math.abs(points.get(idx).getTime() - p1.getTime()) > windowMs) {
+                    if (points.get(idx).getValue() > secondMaxVal) {
+                        secondMaxVal = points.get(idx).getValue();
+                        secondBestIdx = idx;
+                    }
+                }
+            }
+            
+            if (secondBestIdx != -1) {
+                TimeSeriesPoint p2 = points.get(secondBestIdx);
+                // Ordenar cronologicamente: A1 (Levantar), A2 (Abaixar)
+                if (p1.getTime() < p2.getTime()) {
+                    keyPoints.set(0, p1);
+                    keyPoints.set(1, p2);
+                } else {
+                    keyPoints.set(0, p2);
+                    keyPoints.set(1, p1);
+                }
+            } else {
+                // Se só encontrar um pico isolado
+                keyPoints.set(0, p1); 
+            }
+        }
+        return keyPoints;
+    }
+
+    private static int findStartIndex(int[] stableStates, TaskData config) {
+        for (int i = 1; i < stableStates.length; i++) {
+            if (stableStates[i-1] == 0 && stableStates[i] > 0) {
+                int idx = i;
+                if (config.isLookbackStart()) idx = Math.max(0, i - config.getLookbackStartSamples());
+                return idx;
             }
         }
         return -1;
     }
 
-    private static List<Integer> findAllPeaks(List<TimeSeriesPoint> points, int start, int end) {
-        List<Integer> peaks = new ArrayList<>();
-        for (int i = start + 1; i < end - 1; i++) {
-            if (points.get(i).getValue() > points.get(i-1).getValue() && 
-                points.get(i).getValue() > points.get(i+1).getValue()) {
-                peaks.add(i);
+    private static int findEndIndex(int[] stableStates, TaskData config) {
+        for (int i = stableStates.length - 1; i > 0; i--) {
+            if (stableStates[i] == 0 && stableStates[i-1] > 0) {
+                int idx = i;
+                if (config.isLookbackEnd()) idx = Math.max(0, i - config.getLookbackEndSamples());
+                return idx;
             }
         }
-        return peaks;
+        return -1;
+    }
+
+    private static int findNextPeak(List<TimeSeriesPoint> points, int start, int end) {
+        for (int i = start + 1; i < end - 1; i++) {
+            if (points.get(i).getValue() > points.get(i-1).getValue() && points.get(i).getValue() > points.get(i+1).getValue()) return i;
+        }
+        return -1;
+    }
+
+    private static List<Integer> findTopTwoPeaks(List<TimeSeriesPoint> points, int start, int end) {
+        List<Integer> peaks = new ArrayList<>();
+        if (start < 0) start = 0;
+        if (end >= points.size()) end = points.size() - 1;
+        
+        for (int i = start + 1; i < end; i++) {
+            if (points.get(i).getValue() > points.get(i-1).getValue() && points.get(i).getValue() > points.get(i+1).getValue()) peaks.add(i);
+        }
+        Collections.sort(peaks, (a, b) -> Float.compare(points.get(b).getValue(), points.get(a).getValue()));
+        List<Integer> topTwo = new ArrayList<>();
+        if (peaks.size() >= 1) topTwo.add(peaks.get(0));
+        if (peaks.size() >= 2) topTwo.add(peaks.get(1));
+        Collections.sort(topTwo);
+        return topTwo;
     }
 }

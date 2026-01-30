@@ -21,10 +21,35 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginBottom="24dp"/>
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Giroscópio"
+            android:textSize="16sp"
+            android:fontFamily="@font/poppins_semibold"
+            android:textColor="@color/momentumblue"
+            android:layout_marginBottom="8dp"/>
+
         <com.example.momentumtug.utility.Graphic.GraphView
-            android:id="@+id/graph_view"
+            android:id="@+id/graph_view_gyro"
             android:layout_width="match_parent"
-            android:layout_height="300dp"
+            android:layout_height="250dp"
+            android:background="#F5F5F5"
+            android:layout_marginBottom="16dp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Acelerômetro"
+            android:textSize="16sp"
+            android:fontFamily="@font/poppins_semibold"
+            android:textColor="@color/momentumblue"
+            android:layout_marginBottom="8dp"/>
+
+        <com.example.momentumtug.utility.Graphic.GraphView
+            android:id="@+id/graph_view_acel"
+            android:layout_width="match_parent"
+            android:layout_height="250dp"
             android:background="#F5F5F5"
             android:layout_marginBottom="16dp"/>
 
@@ -49,8 +74,6 @@
             android:fontFamily="@font/poppins_semibold"
             android:textColor="@color/momentumblue"
             android:layout_gravity="center_horizontal"
-
-
             android:layout_marginTop="24dp"/>
 
     </LinearLayout>

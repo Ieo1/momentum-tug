@@ -11,6 +11,7 @@ import com.example.momentumtug.utility.DataManager.DataTransform;
 import com.example.momentumtug.utility.DataManager.TaskData;
 import com.example.momentumtug.utility.Graphic.GraphView;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -21,28 +22,56 @@ public class ResultsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_results);
 
-        GraphView graphView = findViewById(R.id.graph_view);
-        TextView tvStats = findViewById(R.id.tv_stats);
+        GraphView graphViewGyro = findViewById(R.id.graph_view_gyro);
+        GraphView graphViewAcel = findViewById(R.id.graph_view_acel);
         TextView tvResultsPoints = findViewById(R.id.tv_results_points);
         Button btnBack = findViewById(R.id.btn_back);
 
         TaskData config = TaskData.getInstance();
+        
+        float gyroStartTime = -1;
+        float gyroEndTime = -1;
+        List<TimeSeriesPoint> gyroStartEndPoints = new ArrayList<>();
+        
+        DataTransform.ProcessedData processedGyro = null;
+        DataTransform.ProcessedData processedAcel = null;
+
+        // --- Processamento do Giroscópio ---
         String gyroRawData = config.getCsvBrutoGyro();
-
         if (gyroRawData != null) {
-            DataTransform.ProcessedData processedData = DataTransform.getProcessedData(gyroRawData);
+            processedGyro = DataTransform.getProcessedGyroData(gyroRawData);
             
-            graphView.setData(processedData.points);
-            graphView.setHighlightedPoints(processedData.keyPoints);
+            graphViewGyro.setAsAcelGraph(false);
+            graphViewGyro.setData(processedGyro.points);
+            graphViewGyro.setKeyPoints(processedGyro.keyPoints);
             
-            tvStats.setText("Pontos do Giroscópio processados: " + processedData.points.size());
-
-            // Exibir resultados calculados
-            displayCalculatedResults(processedData.keyPoints, tvResultsPoints);
-
-        } else {
-            tvStats.setText("Nenhum dado de giroscópio encontrado para processar.");
+            if (processedGyro.keyPoints.size() >= 2) {
+                TimeSeriesPoint pStart = processedGyro.keyPoints.get(0);
+                TimeSeriesPoint pEnd = processedGyro.keyPoints.get(1);
+                if (pStart != null) {
+                    gyroStartTime = pStart.getTime();
+                    gyroStartEndPoints.add(pStart);
+                }
+                if (pEnd != null) {
+                    gyroEndTime = pEnd.getTime();
+                    gyroStartEndPoints.add(pEnd);
+                }
+            }
         }
+
+        // --- Processamento do Acelerômetro ---
+        String acelRawData = config.getCsvBrutoAcel();
+        if (acelRawData != null) {
+            processedAcel = DataTransform.getProcessedAcelData(acelRawData, gyroStartTime, gyroEndTime);
+            
+            graphViewAcel.setAsAcelGraph(true);
+            graphViewAcel.setData(processedAcel.points);
+            graphViewAcel.setKeyPoints(processedAcel.keyPoints); // A1 e A2
+            graphViewAcel.setExtraKeyPoints(gyroStartEndPoints); // Inicio e Fim (Vermelhos)
+        }
+
+        // --- Exibir Resultados Consolidados ---
+        displayCalculatedResults(processedGyro, processedAcel, tvResultsPoints);
 
         btnBack.setOnClickListener(v -> {
             TaskData.getInstance().clear();
@@ -53,39 +82,47 @@ public class ResultsActivity extends AppCompatActivity {
         });
     }
 
-    private void displayCalculatedResults(List<TimeSeriesPoint> keyPoints, TextView tv) {
-        if (keyPoints == null || keyPoints.size() < 5) {
-            tv.setText("Dados de pontos chave insuficientes para os cálculos.");
+    private void displayCalculatedResults(DataTransform.ProcessedData gyroData, DataTransform.ProcessedData acelData, TextView tv) {
+        if (gyroData == null || gyroData.keyPoints.size() < 5 || acelData == null || acelData.keyPoints.size() < 2) {
+            tv.setText("Dados insuficientes para os cálculos.");
             return;
         }
 
-        // Pontos na lista: [0:Inicio, 1:Fim, 2:G0, 3:G1 (Pico 1), 4:G2 (Pico 2)]
-        TimeSeriesPoint pInicio = keyPoints.get(0);
-        TimeSeriesPoint pFim = keyPoints.get(1);
-        TimeSeriesPoint pG0 = keyPoints.get(2);
-        TimeSeriesPoint pG1 = keyPoints.get(3);
-        TimeSeriesPoint pG2 = keyPoints.get(4);
+        // Giroscópio: [0:Inicio, 1:Fim, 2:G0, 3:G1, 4:G2]
+        TimeSeriesPoint pInicio = gyroData.keyPoints.get(0);
+        TimeSeriesPoint pFim = gyroData.keyPoints.get(1);
+        TimeSeriesPoint pG1 = gyroData.keyPoints.get(3);
+        TimeSeriesPoint pG2 = gyroData.keyPoints.get(4);
 
-        if (pInicio == null || pFim == null || pG0 == null || pG1 == null || pG2 == null) {
-            tv.setText("Alguns pontos chave não foram identificados.");
+        // Acelerômetro: [0:A1, 1:A2]
+        TimeSeriesPoint pA1 = acelData.keyPoints.get(0);
+        TimeSeriesPoint pA2 = acelData.keyPoints.get(1);
+
+        if (pInicio == null || pFim == null || pG1 == null || pG2 == null || pA1 == null || pA2 == null) {
+            tv.setText("Alguns pontos chave não foram identificados corretamente.");
             return;
+        }
+
+        float totalDuration = 0;
+        if (!gyroData.points.isEmpty()) {
+            totalDuration = gyroData.points.get(gyroData.points.size() - 1).getTime() - gyroData.points.get(0).getTime();
         }
 
         StringBuilder sb = new StringBuilder();
         
-        // 1 a 5: Apenas valor de tempo (convertendo ms para s com 3 casas decimais)
-        sb.append(String.format(Locale.US, "1. Duração total: %.3f s\n", (pFim.getTime() - pInicio.getTime()) / 1000.0));
-        sb.append(String.format(Locale.US, "2. Tempo de subida: %.3f s\n", (pG0.getTime() - pInicio.getTime()) / 1000.0));
-        sb.append(String.format(Locale.US, "3. Tempo de ida: %.3f s\n", (pG1.getTime() - pG0.getTime()) / 1000.0));
-        sb.append(String.format(Locale.US, "4. Tempo de retorno: %.3f s\n", (pG2.getTime() - pG1.getTime()) / 1000.0));
-        sb.append(String.format(Locale.US, "5. Tempo de descida: %.3f s\n", (pFim.getTime() - pG2.getTime()) / 1000.0));
+        sb.append(String.format(Locale.US, "Duração total: %.3f s\n", totalDuration / 1000.0));
+        sb.append(String.format(Locale.US, "Duração de movimento: %.3f s\n", (pFim.getTime() - pInicio.getTime()) / 1000.0));
+        sb.append(String.format(Locale.US, "Tempo de subida: %.3f s\n", (pA1.getTime() - pInicio.getTime()) / 1000.0));
+        sb.append(String.format(Locale.US, "Tempo de ida: %.3f s\n", (pG1.getTime() - pA1.getTime()) / 1000.0));
+        sb.append(String.format(Locale.US, "Tempo de retorno: %.3f s\n", (pA2.getTime() - pG1.getTime()) / 1000.0));
+        sb.append(String.format(Locale.US, "Tempo de descida: %.3f s\n", (pFim.getTime() - pA2.getTime()) / 1000.0));
 
         sb.append("\n");
 
-        // 6 a 8: Tempo (s) e Amplitude (rad/s)
-        sb.append(String.format(Locale.US, "6. G0: T=%.3f s, Amp=%.4f rad/s\n", pG0.getTime() / 1000.0, pG0.getValue()));
-        sb.append(String.format(Locale.US, "7. G1: T=%.3f s, Amp=%.4f rad/s\n", pG1.getTime() / 1000.0, pG1.getValue()));
-        sb.append(String.format(Locale.US, "8. G2: T=%.3f s, Amp=%.4f rad/s\n", pG2.getTime() / 1000.0, pG2.getValue()));
+        sb.append(String.format(Locale.US, "Pico em G1: %.3f s ; %.4f rad/s\n", pG1.getTime() / 1000.0, pG1.getValue()));
+        sb.append(String.format(Locale.US, "Pico em G2: %.3f s ; %.4f rad/s\n", pG2.getTime() / 1000.0, pG2.getValue()));
+        sb.append(String.format(Locale.US, "Pico em A1: %.3f s ; %.4f rad/s\n", pA1.getTime() / 1000.0, pA1.getValue()));
+        sb.append(String.format(Locale.US, "Pico em A2: %.3f s ; %.4f rad/s\n", pA2.getTime() / 1000.0, pA2.getValue()));
 
         tv.setText(sb.toString());
     }
