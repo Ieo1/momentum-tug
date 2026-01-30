@@ -1,6 +1,5 @@
 package com.example.momentumtug.ui;
 
-import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
@@ -23,6 +22,7 @@ public class ResultsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_results);
 
         GraphView graphView = findViewById(R.id.graph_view);
+        TextView tvStats = findViewById(R.id.tv_stats);
         TextView tvResultsPoints = findViewById(R.id.tv_results_points);
         Button btnBack = findViewById(R.id.btn_back);
 
@@ -35,13 +35,13 @@ public class ResultsActivity extends AppCompatActivity {
             graphView.setData(processedData.points);
             graphView.setHighlightedPoints(processedData.keyPoints);
             
-            //tvStats.setText("Pontos do Giroscópio processados: " + processedData.points.size());
+            tvStats.setText("Pontos do Giroscópio processados: " + processedData.points.size());
 
             // Exibir resultados calculados
             displayCalculatedResults(processedData.keyPoints, tvResultsPoints);
 
         } else {
-            //tvStats.setText("Nenhum dado de giroscópio encontrado para processar.");
+            tvStats.setText("Nenhum dado de giroscópio encontrado para processar.");
         }
 
         btnBack.setOnClickListener(v -> {
@@ -73,24 +73,23 @@ public class ResultsActivity extends AppCompatActivity {
 
         StringBuilder sb = new StringBuilder();
         
-        // 1 a 5: Apenas valor de tempo (diferenças)
-        sb.append(String.format(Locale.US, "Duração total: %.2f ms\n", pFim.getTime() - pInicio.getTime()));
-        sb.append(String.format(Locale.US, "Tempo de subida: %.2f ms\n", pG0.getTime() - pInicio.getTime()));
-        sb.append(String.format(Locale.US, "Tempo de ida: %.2f ms\n", pG1.getTime() - pG0.getTime()));
-        sb.append(String.format(Locale.US, "Tempo de retorno: %.2f ms\n", pG2.getTime() - pG1.getTime()));
-        sb.append(String.format(Locale.US, "Tempo de descida: %.2f ms\n", pFim.getTime() - pG2.getTime()));
+        // 1 a 5: Apenas valor de tempo (convertendo ms para s com 3 casas decimais)
+        sb.append(String.format(Locale.US, "1. Duração total: %.3f s\n", (pFim.getTime() - pInicio.getTime()) / 1000.0));
+        sb.append(String.format(Locale.US, "2. Tempo de subida: %.3f s\n", (pG0.getTime() - pInicio.getTime()) / 1000.0));
+        sb.append(String.format(Locale.US, "3. Tempo de ida: %.3f s\n", (pG1.getTime() - pG0.getTime()) / 1000.0));
+        sb.append(String.format(Locale.US, "4. Tempo de retorno: %.3f s\n", (pG2.getTime() - pG1.getTime()) / 1000.0));
+        sb.append(String.format(Locale.US, "5. Tempo de descida: %.3f s\n", (pFim.getTime() - pG2.getTime()) / 1000.0));
 
         sb.append("\n");
 
-        // 6 a 8: Tempo e Magnitude
-        sb.append(String.format(Locale.US, "G0: T=%.2f ms, Mag=%.4f\n", pG0.getTime(), pG0.getValue()));
-        sb.append(String.format(Locale.US, "G1: T=%.2f ms, Mag=%.4f\n", pG1.getTime(), pG1.getValue()));
-        sb.append(String.format(Locale.US, "G2: T=%.2f ms, Mag=%.4f\n", pG2.getTime(), pG2.getValue()));
+        // 6 a 8: Tempo (s) e Amplitude (rad/s)
+        sb.append(String.format(Locale.US, "6. G0: T=%.3f s, Amp=%.4f rad/s\n", pG0.getTime() / 1000.0, pG0.getValue()));
+        sb.append(String.format(Locale.US, "7. G1: T=%.3f s, Amp=%.4f rad/s\n", pG1.getTime() / 1000.0, pG1.getValue()));
+        sb.append(String.format(Locale.US, "8. G2: T=%.3f s, Amp=%.4f rad/s\n", pG2.getTime() / 1000.0, pG2.getValue()));
 
         tv.setText(sb.toString());
     }
 
-    @SuppressLint("GestureBackNavigation")
     @Override
     public void onBackPressed() {
         super.onBackPressed();

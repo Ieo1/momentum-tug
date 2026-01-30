@@ -98,11 +98,11 @@ public class GraphView extends View {
         }
         textPaint.setTextAlign(Paint.Align.LEFT);
 
-        // Draw Y Axis title (Magnitude) - Fixed Overlap
+        // Draw Y Axis title (Amplitude (rad/s)) - Fixed Overlap
         canvas.save();
         float titleX = 50f;
         canvas.rotate(-90, titleX, centerY);
-        String yTitle = "Magnitude";
+        String yTitle = "Amplitude (rad/s)";
         float yTitleWidth = titlePaint.measureText(yTitle);
         // Centering text vertically on Y axis
         canvas.drawText(yTitle, titleX - yTitleWidth / 2, centerY, titlePaint);
