@@ -55,43 +55,33 @@ public class MainActivity extends AppCompatActivity{
             boolean hasAcel = hasAccelerometer();
             boolean hasGyro = hasGyroscope();
 
-            if (!hasAcel && !hasGyro) {
+            if (!hasAcel || !hasGyro) {
+                String missingSensors = "";
+                if (!hasAcel && !hasGyro) {
+                    missingSensors = "acelerômetro e giroscópio";
+                } else if (!hasAcel) {
+                    missingSensors = "acelerômetro";
+                } else {
+                    missingSensors = "giroscópio";
+                }
+
                 new AlertDialog.Builder(this)
-                        .setTitle("Sensores indisponíveis")
-                        .setMessage("Este aparelho não possui acelerômetro nem giroscópio. Não é possível executar a coleta.")
+                        .setTitle("Sensores necessários")
+                        .setMessage("Este aparelho não possui " + missingSensors + ". " +
+                                "Ambos os sensores são obrigatórios para realizar o teste TUG.")
                         .setPositiveButton("OK", null)
                         .show();
                 return;
             }
 
-            // Se aceitar executar com 1 sensor (recomendado):
-            if (!hasAcel || !hasGyro) {
-                String msg = "Este aparelho não possui todos os sensores.\n\n" +
-                        "Acelerômetro: " + (hasAcel ? "OK" : "NÃO") + "\n" +
-                        "Giroscópio: " + (hasGyro ? "OK" : "NÃO") + "\n\n" +
-                        "Deseja continuar mesmo assim?";
-                new AlertDialog.Builder(this)
-                        .setTitle("Sensores detectados")
-                        .setMessage(msg)
-                        .setNegativeButton("Cancelar", null)
-                        .setPositiveButton("Continuar", (d, w) -> continuar(hasAcel, hasGyro))
-                        .show();
-            } else {
-                continuar(true, true);
-            }
+            continuar(true, true);
         });
-
-
     }
 
-
-
     private void bindViews(){
-
         buttonOque = findViewById(R.id.button_main_oque);
         buttonInstruc = findViewById(R.id.button_main_instru);
         buttonRodar = findViewById(R.id.button_main_rodar);
-
     }
 
     private void continuar(boolean hasAcel, boolean hasGyro){
@@ -113,6 +103,4 @@ public class MainActivity extends AppCompatActivity{
         if (sm == null) return false;
         return sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null;
     }
-
-
 }
