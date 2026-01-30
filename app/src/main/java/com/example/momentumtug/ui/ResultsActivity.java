@@ -121,8 +121,8 @@ public class ResultsActivity extends AppCompatActivity {
 
         sb.append(String.format(Locale.US, "Pico em G1: %.3f s ; %.4f rad/s\n", pG1.getTime() / 1000.0, pG1.getValue()));
         sb.append(String.format(Locale.US, "Pico em G2: %.3f s ; %.4f rad/s\n", pG2.getTime() / 1000.0, pG2.getValue()));
-        sb.append(String.format(Locale.US, "Pico em A1: %.3f s ; %.4f rad/s\n", pA1.getTime() / 1000.0, pA1.getValue()));
-        sb.append(String.format(Locale.US, "Pico em A2: %.3f s ; %.4f rad/s\n", pA2.getTime() / 1000.0, pA2.getValue()));
+        sb.append(String.format(Locale.US, "Pico em A1: %.3f s ; %.4f m/s²\n", pA1.getTime() / 1000.0, pA1.getValue()));
+        sb.append(String.format(Locale.US, "Pico em A2: %.3f s ; %.4f m/s²\n", pA2.getTime() / 1000.0, pA2.getValue()));
 
         tv.setText(sb.toString());
     }
