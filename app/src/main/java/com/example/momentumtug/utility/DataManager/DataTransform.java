@@ -11,6 +11,25 @@ import java.util.List;
  */
 public class DataTransform {
 
+    // --- PARÂMETROS DE ANÁLISE ---
+    // Defina aqui os valores para cada nível de rigorosidade da análise.
+    
+    public static final int KMEANS_STATES = 7;
+
+    // NÍVEL: RIGOROSO
+    public static final int RIG_STABILITY_0 = 10;
+    public static final int RIG_STABILITY_OTHER = 2;
+    
+    // NÍVEL: PADRÃO
+    public static final int STD_STABILITY_0 = 10;
+    public static final int STD_STABILITY_OTHER = 5;
+    
+    // NÍVEL: FLEXÍVEL
+    public static final int FLEX_STABILITY_0 = 20;
+    public static final int FLEX_STABILITY_OTHER = 5;
+    
+    // ----------------------------
+
     public static class ProcessedData {
         public List<TimeSeriesPoint> points;
         public List<TimeSeriesPoint> keyPoints;
@@ -24,7 +43,7 @@ public class DataTransform {
     /**
      * Trnasformar dado bruto do CSV em serie normalizada e identificar pontos chave (GIROSCÓPIO).
      */
-    public static ProcessedData getProcessedGyroData(String rawData) {
+    public static ProcessedData getProcessedGyroData(String rawData, int stability0, int stabilityOther) {
         TaskData config = TaskData.getInstance();
 
         // 1. Receber dados
@@ -47,9 +66,9 @@ public class DataTransform {
         List<TimeSeriesPoint> normalizedPoints = normalizeSeries(points);
 
         // --- Markov Chain & Segmentation ---
-        float[] centroids = calculateKMeansCentroids(normalizedPoints, config.getKmeansStates());
+        float[] centroids = calculateKMeansCentroids(normalizedPoints, KMEANS_STATES);
         int[] states = assignStates(normalizedPoints, centroids);
-        int[] stableStates = applyStabilityRule(states, config.getStabilityState0(), config.getStabilityOther());
+        int[] stableStates = applyStabilityRule(states, stability0, stabilityOther);
         
         // Passo 4: Identificação de pontos chave específicos do Giroscópio
         List<TimeSeriesPoint> keyPoints = identifyGyroKeyPoints(normalizedPoints, stableStates, config);
@@ -88,17 +107,17 @@ public class DataTransform {
     }
 
     /**
-     * Mantido para compatibilidade, aponta para processamento de giroscópio.
+     * Mantido para compatibilidade, aponta para processamento de giroscópio com valor padrão.
      */
     public static ProcessedData getProcessedData(String rawData) {
-        return getProcessedGyroData(rawData);
+        return getProcessedGyroData(rawData, STD_STABILITY_0, STD_STABILITY_OTHER);
     }
 
     /**
      * Mantido para compatibilidade.
      */
     public static List<TimeSeriesPoint> getNormalizedMagnitudeSeries(String rawData) {
-        return getProcessedGyroData(rawData).points;
+        return getProcessedGyroData(rawData, STD_STABILITY_0, STD_STABILITY_OTHER).points;
     }
 
     // --- Data Models ---

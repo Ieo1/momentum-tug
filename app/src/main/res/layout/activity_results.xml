@@ -19,7 +19,41 @@
             android:fontFamily="@font/poppins_semibold"
             android:textColor="@color/momentumblue"
             android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="24dp"/>
+            android:layout_marginBottom="16dp"/>
+
+        <RadioGroup
+            android:id="@+id/rg_rigor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginBottom="16dp">
+
+            <RadioButton
+                android:id="@+id/rb_rigoroso"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Rigoroso"
+                android:fontFamily="@font/poppins"
+                android:textColor="@color/momentumblue"/>
+
+            <RadioButton
+                android:id="@+id/rb_padrao"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Padrão"
+                android:checked="true"
+                android:fontFamily="@font/poppins"
+                android:textColor="@color/momentumblue"/>
+
+            <RadioButton
+                android:id="@+id/rb_flexivel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Flexível"
+                android:fontFamily="@font/poppins"
+                android:textColor="@color/momentumblue"/>
+        </RadioGroup>
 
         <TextView
             android:layout_width="wrap_content"
