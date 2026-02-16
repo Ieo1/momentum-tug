@@ -38,6 +38,9 @@ public class ResultsActivity extends AppCompatActivity {
 
         graphViewGyro = findViewById(R.id.graph_view_gyro);
         graphViewAcel = findViewById(R.id.graph_view_acel);
+        graphViewGyro.setAsAcelGraph(false);
+        graphViewAcel.setAsAcelGraph(true);
+
         tvResultsPoints = findViewById(R.id.tv_results_points);
         RadioGroup rgRigor = findViewById(R.id.rg_rigor);
         Button btnBack = findViewById(R.id.btn_back);
@@ -156,8 +159,8 @@ public class ResultsActivity extends AppCompatActivity {
         sb.append("\n");
         sb.append(String.format(Locale.US, "Pico em G1: %.3f s ; %.4f rad/s\n", pG1.getTime() / 1000.0, pG1.getValue()));
         sb.append(String.format(Locale.US, "Pico em G2: %.3f s ; %.4f rad/s\n", pG2.getTime() / 1000.0, pG2.getValue()));
-        sb.append(String.format(Locale.US, "Pico em A1: %.3f s ; %.4f rad/s\n", pA1.getTime() / 1000.0, pA1.getValue()));
-        sb.append(String.format(Locale.US, "Pico em A2: %.3f s ; %.4f rad/s\n", pA2.getTime() / 1000.0, pA2.getValue()));
+        sb.append(String.format(Locale.US, "Pico em A1: %.3f s ; %.4f m/s²\n", pA1.getTime() / 1000.0, pA1.getValue()));
+        sb.append(String.format(Locale.US, "Pico em A2: %.3f s ; %.4f m/s²\n", pA2.getTime() / 1000.0, pA2.getValue()));
 
         tv.setText(sb.toString());
     }
