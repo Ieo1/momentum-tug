@@ -12,19 +12,19 @@ import java.util.List;
 public class DataTransform {
 
     // --- PARÂMETROS DE ANÁLISE ---
-    // Defina aqui os valores para cada nível de rigorosidade da análise.
+    // Nível de rigor da análise.
     
     public static final int KMEANS_STATES = 7;
 
-    // NÍVEL: RIGOROSO
+    // RIGOROSO
     public static final int RIG_STABILITY_0 = 10;
     public static final int RIG_STABILITY_OTHER = 2;
     
-    // NÍVEL: PADRÃO
+    // PADRÃO
     public static final int STD_STABILITY_0 = 10;
     public static final int STD_STABILITY_OTHER = 5;
     
-    // NÍVEL: FLEXÍVEL
+    // FLEXÍVEL
     public static final int FLEX_STABILITY_0 = 20;
     public static final int FLEX_STABILITY_OTHER = 5;
     
@@ -63,17 +63,17 @@ public class DataTransform {
         points = applyLowPassFilter(points, 1.5f, 100.0f);
         
         // 6. Normalizar [0, 1]
-        List<TimeSeriesPoint> normalizedPoints = normalizeSeries(points);
+        //List<TimeSeriesPoint> normalizedPoints = normalizeSeries(points);
 
         // --- Markov Chain & Segmentation ---
-        float[] centroids = calculateKMeansCentroids(normalizedPoints, KMEANS_STATES);
-        int[] states = assignStates(normalizedPoints, centroids);
+        float[] centroids = calculateKMeansCentroids(points, KMEANS_STATES);
+        int[] states = assignStates(points, centroids);
         int[] stableStates = applyStabilityRule(states, stability0, stabilityOther);
         
         // Passo 4: Identificação de pontos chave específicos do Giroscópio
-        List<TimeSeriesPoint> keyPoints = identifyGyroKeyPoints(normalizedPoints, stableStates, config);
+        List<TimeSeriesPoint> keyPoints = identifyGyroKeyPoints(points, stableStates, config);
 
-        return new ProcessedData(normalizedPoints, keyPoints);
+        return new ProcessedData(points, keyPoints);
     }
 
     /**
@@ -98,12 +98,12 @@ public class DataTransform {
         points = applyLowPassFilter(points, 6.0f, 100.0f);
         
         // 6. Normalizar [0, 1]
-        List<TimeSeriesPoint> normalizedPoints = normalizeSeries(points);
+        //List<TimeSeriesPoint> normalizedPoints = normalizeSeries(points);
 
         // Identificação de picos no intervalo do Giroscópio com restrição de janela de 2s
-        List<TimeSeriesPoint> keyPoints = identifyAcelKeyPointsInRange(normalizedPoints, startTime, endTime);
+        List<TimeSeriesPoint> keyPoints = identifyAcelKeyPointsInRange(points, startTime, endTime);
 
-        return new ProcessedData(normalizedPoints, keyPoints);
+        return new ProcessedData(points, keyPoints);
     }
 
     /**
@@ -237,8 +237,22 @@ public class DataTransform {
     // --- Markov Chain & Segmentation Methods ---
 
     private static float[] calculateKMeansCentroids(List<TimeSeriesPoint> points, int k) {
+        if (points.isEmpty()) return new float[k];
+
+        // 1. Encontrar Min e Max para inicializar centroides na escala correta
+        float min = Float.MAX_VALUE;
+        float max = -Float.MAX_VALUE;
+        for (TimeSeriesPoint p : points) {
+            if (p.getValue() < min) min = p.getValue();
+            if (p.getValue() > max) max = p.getValue();
+        }
+
         float[] centroids = new float[k];
-        for (int i = 0; i < k; i++) centroids[i] = (float) i / (k - 1);
+        float range = max - min;
+        for (int i = 0; i < k; i++) {
+            // Inicializa distribuindo entre o valor mínimo e máximo real
+            centroids[i] = min + (range * ((float) i / (k - 1)));
+        }
         int iterations = 10;
         for (int iter = 0; iter < iterations; iter++) {
             float[] sums = new float[k];

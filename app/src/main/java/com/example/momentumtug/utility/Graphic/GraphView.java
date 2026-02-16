@@ -137,16 +137,31 @@ public class GraphView extends View {
             }
         }
 
+        float maxValue = 0.1f;
+
+        for (TimeSeriesPoint p: points){
+            if (p.getValue() > maxValue) maxValue = p.getValue();
+        }
+        maxValue *= 1.1f;
+
+
+
         float timeRange = maxTime - minTime;
         float centerY = paddingTop + chartHeight / 2;
 
-        // Eixo Y
+        // Eixo Y Dinâmico
         textPaint.setTextAlign(Paint.Align.RIGHT);
-        for (float i = 0; i <= 1.01f; i += 0.1f) {
-            float y = (height - paddingBottom) - (i * chartHeight);
+        int numTicks = 5; // Quantidade de divisões no eixo Y
+        for (int i = 0; i <= numTicks; i++) {
+            float labelValue = (maxValue / numTicks) * i;
+            float y = (height - paddingBottom) - ((labelValue / maxValue) * chartHeight);
+
             canvas.drawLine(paddingLeft, y, paddingLeft + chartWidth, y, gridPaint);
             canvas.drawLine(paddingLeft - 10, y, paddingLeft, y, axisPaint);
-            canvas.drawText(String.format(Locale.US, "%.1f", i), paddingLeft - 20, y + 8, textPaint);
+
+            // Formata com 1 casa decimal se for pequeno, ou sem casas se for grande
+            String label = (maxValue > 10) ? String.format(Locale.US, "%.0f", labelValue) : String.format(Locale.US, "%.1f", labelValue);
+            canvas.drawText(label, paddingLeft - 20, y + 8, textPaint);
         }
         textPaint.setTextAlign(Paint.Align.LEFT);
 
@@ -154,7 +169,7 @@ public class GraphView extends View {
         canvas.save();
         float titleX = 50f;
         canvas.rotate(-90, titleX, centerY);
-        String yTitle = "Amplitude Normalizada";
+        String yTitle = isAcelGraph ? "Aceleração (m/s²)" : "Vel. Angular (rad/s)";
         float yTitleWidth = titlePaint.measureText(yTitle);
         canvas.drawText(yTitle, titleX - yTitleWidth / 2, centerY, titlePaint);
         canvas.restore();
@@ -177,12 +192,15 @@ public class GraphView extends View {
         canvas.drawLine(paddingLeft, height - paddingBottom, paddingLeft + chartWidth, height - paddingBottom, axisPaint);
         canvas.drawLine(paddingLeft, paddingTop, paddingLeft, height - paddingBottom, axisPaint);
 
-        // Desenhar Série (Sempre preta)
+        // Desenhar Série
         Path path = new Path();
         for (int i = 0; i < points.size(); i++) {
             TimeSeriesPoint p = points.get(i);
             float x = paddingLeft + ((p.getTime() - minTime) / timeRange) * chartWidth;
-            float y = (height - paddingBottom) - (p.getValue() * chartHeight);
+
+            // NOVO: valor proporcional ao maxValue real
+            float y = (height - paddingBottom) - ((p.getValue() / maxValue) * chartHeight);
+
             if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
         }
         canvas.drawPath(path, linePaint);
