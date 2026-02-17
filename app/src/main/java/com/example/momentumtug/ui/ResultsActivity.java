@@ -1,18 +1,30 @@
 package com.example.momentumtug.ui;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.pdf.PdfDocument;
+import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
-import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
+
 import com.example.momentumtug.R;
-import com.example.momentumtug.utility.Graphic.TimeSeriesPoint;
 import com.example.momentumtug.utility.DataManager.DataTransform;
 import com.example.momentumtug.utility.DataManager.TaskData;
 import com.example.momentumtug.utility.Graphic.GraphView;
+import com.example.momentumtug.utility.Graphic.TimeSeriesPoint;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -22,7 +34,7 @@ public class ResultsActivity extends AppCompatActivity {
     private GraphView graphViewGyro;
     private GraphView graphViewAcel;
     private TextView tvResultsPoints;
-    
+
     private DataTransform.ProcessedData processedGyroRigoroso;
     private DataTransform.ProcessedData processedGyroPadrao;
     private DataTransform.ProcessedData processedGyroFlexivel;
@@ -38,13 +50,15 @@ public class ResultsActivity extends AppCompatActivity {
 
         graphViewGyro = findViewById(R.id.graph_view_gyro);
         graphViewAcel = findViewById(R.id.graph_view_acel);
+        graphViewGyro.setAsAcelGraph(false);
+        graphViewAcel.setAsAcelGraph(true);
         tvResultsPoints = findViewById(R.id.tv_results_points);
         RadioGroup rgRigor = findViewById(R.id.rg_rigor);
         Button btnBack = findViewById(R.id.btn_back);
+        Button btnShare = findViewById(R.id.btn_share);
 
         TaskData config = TaskData.getInstance();
-        
-        // --- PROCESSAMENTO INICIAL (TODOS OS NÍVEIS) ---
+
         String gyroRawData = config.getCsvBrutoGyro();
         String acelRawData = config.getCsvBrutoAcel();
 
@@ -55,24 +69,24 @@ public class ResultsActivity extends AppCompatActivity {
         }
 
         if (acelRawData != null) {
-            // Rigoroso
-            float startTimeRig = -1, endTimeRig = -1;
+            float startTimeRig = -1;
+            float endTimeRig = -1;
             if (processedGyroRigoroso != null && processedGyroRigoroso.keyPoints.size() >= 2) {
                 if (processedGyroRigoroso.keyPoints.get(0) != null) startTimeRig = processedGyroRigoroso.keyPoints.get(0).getTime();
                 if (processedGyroRigoroso.keyPoints.get(1) != null) endTimeRig = processedGyroRigoroso.keyPoints.get(1).getTime();
             }
             processedAcelRigoroso = DataTransform.getProcessedAcelData(acelRawData, startTimeRig, endTimeRig);
 
-            // Padrao
-            float startTimeStd = -1, endTimeStd = -1;
+            float startTimeStd = -1;
+            float endTimeStd = -1;
             if (processedGyroPadrao != null && processedGyroPadrao.keyPoints.size() >= 2) {
                 if (processedGyroPadrao.keyPoints.get(0) != null) startTimeStd = processedGyroPadrao.keyPoints.get(0).getTime();
                 if (processedGyroPadrao.keyPoints.get(1) != null) endTimeStd = processedGyroPadrao.keyPoints.get(1).getTime();
             }
             processedAcelPadrao = DataTransform.getProcessedAcelData(acelRawData, startTimeStd, endTimeStd);
 
-            // Flexivel
-            float startTimeFlex = -1, endTimeFlex = -1;
+            float startTimeFlex = -1;
+            float endTimeFlex = -1;
             if (processedGyroFlexivel != null && processedGyroFlexivel.keyPoints.size() >= 2) {
                 if (processedGyroFlexivel.keyPoints.get(0) != null) startTimeFlex = processedGyroFlexivel.keyPoints.get(0).getTime();
                 if (processedGyroFlexivel.keyPoints.get(1) != null) endTimeFlex = processedGyroFlexivel.keyPoints.get(1).getTime();
@@ -80,10 +94,8 @@ public class ResultsActivity extends AppCompatActivity {
             processedAcelFlexivel = DataTransform.getProcessedAcelData(acelRawData, startTimeFlex, endTimeFlex);
         }
 
-        // --- EXIBIÇÃO PADRÃO ---
         updateUI(processedGyroPadrao, processedAcelPadrao);
 
-        // --- LISTENERS PARA TROCA DE RIGOR ---
         rgRigor.setOnCheckedChangeListener((group, checkedId) -> {
             if (checkedId == R.id.rb_rigoroso) {
                 updateUI(processedGyroRigoroso, processedAcelRigoroso);
@@ -93,6 +105,8 @@ public class ResultsActivity extends AppCompatActivity {
                 updateUI(processedGyroFlexivel, processedAcelFlexivel);
             }
         });
+
+        btnShare.setOnClickListener(v -> showShareOptions());
 
         btnBack.setOnClickListener(v -> {
             TaskData.getInstance().clear();
@@ -156,10 +170,100 @@ public class ResultsActivity extends AppCompatActivity {
         sb.append("\n");
         sb.append(String.format(Locale.US, "Pico em G1: %.3f s ; %.4f rad/s\n", pG1.getTime() / 1000.0, pG1.getValue()));
         sb.append(String.format(Locale.US, "Pico em G2: %.3f s ; %.4f rad/s\n", pG2.getTime() / 1000.0, pG2.getValue()));
-        sb.append(String.format(Locale.US, "Pico em A1: %.3f s ; %.4f rad/s\n", pA1.getTime() / 1000.0, pA1.getValue()));
-        sb.append(String.format(Locale.US, "Pico em A2: %.3f s ; %.4f rad/s\n", pA2.getTime() / 1000.0, pA2.getValue()));
+        sb.append(String.format(Locale.US, "Pico em A1: %.3f s ; %.4f m/s²\n", pA1.getTime() / 1000.0, pA1.getValue()));
+        sb.append(String.format(Locale.US, "Pico em A2: %.3f s ; %.4f m/s²\n", pA2.getTime() / 1000.0, pA2.getValue()));
 
         tv.setText(sb.toString());
+    }
+
+    private void showShareOptions() {
+        String[] options = {"Imagem (PNG)", "PDF"};
+        new AlertDialog.Builder(this)
+                .setTitle("Exportar resultados")
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        exportAndShareAsImage();
+                    } else {
+                        exportAndShareAsPdf();
+                    }
+                })
+                .show();
+    }
+
+    private void exportAndShareAsImage() {
+        View content = findViewById(R.id.results_content);
+        Bitmap bitmap = captureView(content);
+
+        if (bitmap == null) {
+            Toast.makeText(this, "Não foi possível capturar a tela de resultados.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+            File file = new File(getCacheDir(), "resultado_momentum.png");
+            FileOutputStream outputStream = new FileOutputStream(file);
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream);
+            outputStream.flush();
+            outputStream.close();
+
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
+            shareFile(uri, "image/png", "Compartilhar resultado (PNG)");
+        } catch (IOException e) {
+            Toast.makeText(this, "Falha ao exportar imagem.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void exportAndShareAsPdf() {
+        View content = findViewById(R.id.results_content);
+        Bitmap bitmap = captureView(content);
+
+        if (bitmap == null) {
+            Toast.makeText(this, "Não foi possível capturar a tela de resultados.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        PdfDocument document = new PdfDocument();
+        PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(bitmap.getWidth(), bitmap.getHeight(), 1).create();
+        PdfDocument.Page page = document.startPage(pageInfo);
+        page.getCanvas().drawBitmap(bitmap, 0, 0, null);
+        document.finishPage(page);
+
+        try {
+            File file = new File(getCacheDir(), "resultado_momentum.pdf");
+            FileOutputStream outputStream = new FileOutputStream(file);
+            document.writeTo(outputStream);
+            outputStream.flush();
+            outputStream.close();
+            document.close();
+
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
+            shareFile(uri, "application/pdf", "Compartilhar resultado (PDF)");
+        } catch (IOException e) {
+            document.close();
+            Toast.makeText(this, "Falha ao exportar PDF.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private Bitmap captureView(View view) {
+        if (view == null) return null;
+
+        int width = view.getWidth();
+        int height = view.getHeight();
+
+        if (width <= 0 || height <= 0) return null;
+
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        view.draw(canvas);
+        return bitmap;
+    }
+
+    private void shareFile(Uri fileUri, String mimeType, String chooserTitle) {
+        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+        shareIntent.setType(mimeType);
+        shareIntent.putExtra(Intent.EXTRA_STREAM, fileUri);
+        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivity(Intent.createChooser(shareIntent, chooserTitle));
     }
 
     @Override
