@@ -3,7 +3,7 @@
     android:id="@+id/results_scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/background"
+    android:background="@color/momentumbackground"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <LinearLayout
@@ -70,7 +70,7 @@
             android:id="@+id/graph_view_gyro"
             android:layout_width="match_parent"
             android:layout_height="250dp"
-            android:background="#F5F5F5"
+            android:background="@color/momentumbackground"
             android:layout_marginBottom="16dp"/>
 
         <TextView
@@ -86,7 +86,7 @@
             android:id="@+id/graph_view_acel"
             android:layout_width="match_parent"
             android:layout_height="250dp"
-            android:background="#F5F5F5"
+            android:background="@color/momentumbackground"
             android:layout_marginBottom="16dp"/>
 
         <TextView
