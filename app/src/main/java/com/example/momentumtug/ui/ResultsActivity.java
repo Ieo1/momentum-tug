@@ -3,6 +3,8 @@ package com.example.momentumtug.ui;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
 import android.os.Bundle;
@@ -34,6 +36,8 @@ public class ResultsActivity extends AppCompatActivity {
     private GraphView graphViewGyro;
     private GraphView graphViewAcel;
     private TextView tvResultsPoints;
+    private Button btnBack;
+    private Button btnShare;
 
     private DataTransform.ProcessedData processedGyroRigoroso;
     private DataTransform.ProcessedData processedGyroPadrao;
@@ -54,8 +58,8 @@ public class ResultsActivity extends AppCompatActivity {
         graphViewAcel.setAsAcelGraph(true);
         tvResultsPoints = findViewById(R.id.tv_results_points);
         RadioGroup rgRigor = findViewById(R.id.rg_rigor);
-        Button btnBack = findViewById(R.id.btn_back);
-        Button btnShare = findViewById(R.id.btn_share);
+        btnBack = findViewById(R.id.btn_back);
+        btnShare = findViewById(R.id.btn_share);
 
         TaskData config = TaskData.getInstance();
 
@@ -191,8 +195,7 @@ public class ResultsActivity extends AppCompatActivity {
     }
 
     private void exportAndShareAsImage() {
-        View content = findViewById(R.id.results_content);
-        Bitmap bitmap = captureView(content);
+        Bitmap bitmap = captureExportContent();
 
         if (bitmap == null) {
             Toast.makeText(this, "Não foi possível capturar a tela de resultados.", Toast.LENGTH_SHORT).show();
@@ -214,8 +217,7 @@ public class ResultsActivity extends AppCompatActivity {
     }
 
     private void exportAndShareAsPdf() {
-        View content = findViewById(R.id.results_content);
-        Bitmap bitmap = captureView(content);
+        Bitmap bitmap = captureExportContent();
 
         if (bitmap == null) {
             Toast.makeText(this, "Não foi possível capturar a tela de resultados.", Toast.LENGTH_SHORT).show();
@@ -244,7 +246,26 @@ public class ResultsActivity extends AppCompatActivity {
         }
     }
 
-    private Bitmap captureView(View view) {
+    private Bitmap captureExportContent() {
+        View content = findViewById(R.id.results_content);
+        View scroll = findViewById(R.id.results_scroll);
+        if (content == null) return null;
+
+        int oldBackVisibility = btnBack != null ? btnBack.getVisibility() : View.VISIBLE;
+        int oldShareVisibility = btnShare != null ? btnShare.getVisibility() : View.VISIBLE;
+
+        if (btnBack != null) btnBack.setVisibility(View.GONE);
+        if (btnShare != null) btnShare.setVisibility(View.GONE);
+
+        Bitmap bitmap = captureViewWithBackground(content, scroll != null ? scroll.getBackground() : null);
+
+        if (btnBack != null) btnBack.setVisibility(oldBackVisibility);
+        if (btnShare != null) btnShare.setVisibility(oldShareVisibility);
+
+        return bitmap;
+    }
+
+    private Bitmap captureViewWithBackground(View view, Drawable background) {
         if (view == null) return null;
 
         int width = view.getWidth();
@@ -254,6 +275,14 @@ public class ResultsActivity extends AppCompatActivity {
 
         Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
+
+        if (background != null) {
+            background.setBounds(0, 0, width, height);
+            background.draw(canvas);
+        } else {
+            canvas.drawColor(Color.WHITE);
+        }
+
         view.draw(canvas);
         return bitmap;
     }
