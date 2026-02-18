@@ -198,10 +198,10 @@ public class ResultsActivity extends AppCompatActivity {
         tvWalkBackDurationValue.setText(String.format(Locale.US, "%.3f", (pA2.getTime() - pG1.getTime()) / 1000.0));
         tvSitDurationValue.setText(String.format(Locale.US, "%.3f", (pFim.getTime() - pA2.getTime()) / 1000.0));
 
-        tvG1PeakValue.setText(String.format(Locale.US, "%.3f s ; %.4f", pG1.getTime() / 1000.0, pG1.getValue()));
-        tvG2PeakValue.setText(String.format(Locale.US, "%.3f s ; %.4f", pG2.getTime() / 1000.0, pG2.getValue()));
-        tvA1PeakValue.setText(String.format(Locale.US, "%.3f s ; %.4f", pA1.getTime() / 1000.0, pA1.getValue()));
-        tvA2PeakValue.setText(String.format(Locale.US, "%.3f s ; %.4f", pA2.getTime() / 1000.0, pA2.getValue()));
+        tvG1PeakValue.setText(String.format(Locale.US, "%.4f", pG1.getValue()));
+        tvG2PeakValue.setText(String.format(Locale.US, "%.4f", pG2.getValue()));
+        tvA1PeakValue.setText(String.format(Locale.US, "%.4f", pA1.getValue()));
+        tvA2PeakValue.setText(String.format(Locale.US, "%.4f", pA2.getValue()));
     }
 
     private void showShareOptions() {
