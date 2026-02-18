@@ -159,23 +159,22 @@ public class ResultsActivity extends AppCompatActivity {
             return;
         }
 
-        float totalDuration = 0;
-        if (!gyroData.points.isEmpty()) {
-            totalDuration = gyroData.points.get(gyroData.points.size() - 1).getTime() - gyroData.points.get(0).getTime();
-        }
+//        float totalDuration = 0;
+//        if (!gyroData.points.isEmpty()) {
+//            totalDuration = gyroData.points.get(gyroData.points.size() - 1).getTime() - gyroData.points.get(0).getTime();
+//        }
 
         StringBuilder sb = new StringBuilder();
-        sb.append(String.format(Locale.US, "Duração total: %.3f s\n", totalDuration / 1000.0));
-        sb.append(String.format(Locale.US, "Duração de movimento: %.3f s\n", (pFim.getTime() - pInicio.getTime()) / 1000.0));
-        sb.append(String.format(Locale.US, "Tempo de subida: %.3f s\n", (pA1.getTime() - pInicio.getTime()) / 1000.0));
-        sb.append(String.format(Locale.US, "Tempo de ida: %.3f s\n", (pG1.getTime() - pA1.getTime()) / 1000.0));
-        sb.append(String.format(Locale.US, "Tempo de retorno: %.3f s\n", (pA2.getTime() - pG1.getTime()) / 1000.0));
-        sb.append(String.format(Locale.US, "Tempo de descida: %.3f s\n", (pFim.getTime() - pA2.getTime()) / 1000.0));
+        sb.append(String.format(Locale.US, "Duração total do teste (s): %.3f \n", (pFim.getTime() - pInicio.getTime()) / 1000.0));
+        sb.append(String.format(Locale.US, "Duração do levantar-se (s): %.3f \n", (pA1.getTime() - pInicio.getTime()) / 1000.0));
+        sb.append(String.format(Locale.US, "Duração da caminhada de ida (s): %.3f \n", (pG1.getTime() - pA1.getTime()) / 1000.0));
+        sb.append(String.format(Locale.US, "Duração da caminhada de volta (s): %.3f \n", (pA2.getTime() - pG1.getTime()) / 1000.0));
+        sb.append(String.format(Locale.US, "Duração do sentar-se (s): %.3f \n", (pFim.getTime() - pA2.getTime()) / 1000.0));
         sb.append("\n");
-        sb.append(String.format(Locale.US, "Pico em G1: %.3f s ; %.4f rad/s\n", pG1.getTime() / 1000.0, pG1.getValue()));
-        sb.append(String.format(Locale.US, "Pico em G2: %.3f s ; %.4f rad/s\n", pG2.getTime() / 1000.0, pG2.getValue()));
-        sb.append(String.format(Locale.US, "Pico em A1: %.3f s ; %.4f m/s²\n", pA1.getTime() / 1000.0, pA1.getValue()));
-        sb.append(String.format(Locale.US, "Pico em A2: %.3f s ; %.4f m/s²\n", pA2.getTime() / 1000.0, pA2.getValue()));
+        sb.append(String.format(Locale.US, "Velocidade angular máxima em G1 (rad/s): %.3f s ; %.4f \n", pG1.getTime() / 1000.0, pG1.getValue()));
+        sb.append(String.format(Locale.US, "Velocidade angular máxima em G2 (rad/s): %.3f s ; %.4f \n", pG2.getTime() / 1000.0, pG2.getValue()));
+        sb.append(String.format(Locale.US, "Aceleração linear máxima em A1: %.3f s ; %.4f \n", pA1.getTime() / 1000.0, pA1.getValue()));
+        sb.append(String.format(Locale.US, "Aceleração linear máxima em A2: %.3f s ; %.4f \n", pA2.getTime() / 1000.0, pA2.getValue()));
 
         tv.setText(sb.toString());
     }
