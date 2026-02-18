@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/results_scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/momentumbackground"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    android:background="@color/momentumbackground">
 
     <LinearLayout
         android:id="@+id/results_content"
@@ -16,115 +16,229 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Resultados"
-            android:textSize="24sp"
+            android:layout_marginBottom="8dp"
             android:fontFamily="@font/poppins_semibold"
-            android:textColor="@color/momentumblue"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="16dp"/>
+            android:text="Avaliação"
+            android:textColor="@android:color/holo_green_dark"
+            android:textSize="24sp" />
 
-        <RadioGroup
-            android:id="@+id/rg_rigor"
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
+            android:fontFamily="@font/poppins_semibold"
+            android:text="Timed Up and Go"
+            android:textColor="@android:color/holo_purple"
+            android:textSize="52sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="2dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/poppins_semibold"
+                android:text="Objetivo:"
+                android:textColor="@color/momentumblue"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/poppins"
+                android:text=" Avaliar a mobilidade"
+                android:textColor="@color/momentumblue"
+                android:textSize="22sp" />
+        </LinearLayout>
+
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="2dp"
+            android:fontFamily="@font/poppins"
+            android:lineSpacingExtra="2dp"
+            android:text="Equipamento: Sensores inerciais de smartphone"
+            android:textColor="@color/momentumblue"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:fontFamily="@font/poppins"
+            android:lineSpacingExtra="2dp"
+            android:text="Procedimento: Após a emissão de um sinal sonoro emitido pelo smartphone, o participante levantou-se, caminhou 3 metros em linha reta, girou 180 graus, caminhou de volta para a cadeira, girou 180 graus e sentou-se na cadeira."
+            android:textColor="@color/momentumblue"
+            android:textSize="20sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="@font/poppins_semibold"
+            android:text="Velocidade do passo:"
+            android:textColor="@color/momentumblue"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/rg_velocidade"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:orientation="horizontal">
 
             <RadioButton
-                android:id="@+id/rb_rigoroso"
+                android:id="@+id/rb_lenta"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Rigoroso"
                 android:fontFamily="@font/poppins"
-                android:textColor="@color/momentumblue"/>
+                android:text="Lenta"
+                android:textColor="@color/momentumblue" />
 
             <RadioButton
-                android:id="@+id/rb_padrao"
+                android:id="@+id/rb_normal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Padrão"
                 android:checked="true"
                 android:fontFamily="@font/poppins"
-                android:textColor="@color/momentumblue"/>
+                android:text="Normal"
+                android:textColor="@color/momentumblue" />
 
             <RadioButton
-                android:id="@+id/rb_flexivel"
+                android:id="@+id/rb_rapida"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Flexível"
                 android:fontFamily="@font/poppins"
-                android:textColor="@color/momentumblue"/>
+                android:text="Rápida"
+                android:textColor="@color/momentumblue" />
         </RadioGroup>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Giroscópio"
-            android:textSize="16sp"
+            android:layout_marginBottom="8dp"
             android:fontFamily="@font/poppins_semibold"
+            android:text="Giroscópio"
             android:textColor="@color/momentumblue"
-            android:layout_marginBottom="8dp"/>
+            android:textSize="32sp" />
 
         <com.example.momentumtug.utility.Graphic.GraphView
             android:id="@+id/graph_view_gyro"
             android:layout_width="match_parent"
             android:layout_height="250dp"
-            android:background="@color/momentumbackground"
-            android:layout_marginBottom="16dp"/>
+            android:layout_marginBottom="16dp"
+            android:background="@color/momentumbackground" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Acelerômetro"
-            android:textSize="16sp"
+            android:layout_marginBottom="8dp"
             android:fontFamily="@font/poppins_semibold"
+            android:text="Acelerômetro"
             android:textColor="@color/momentumblue"
-            android:layout_marginBottom="8dp"/>
+            android:textSize="32sp" />
 
         <com.example.momentumtug.utility.Graphic.GraphView
             android:id="@+id/graph_view_acel"
             android:layout_width="match_parent"
             android:layout_height="250dp"
-            android:background="@color/momentumbackground"
-            android:layout_marginBottom="16dp"/>
+            android:layout_marginBottom="12dp"
+            android:background="@color/momentumbackground" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/poppins_semibold"
+            android:text="Filtro:"
+            android:textColor="@color/momentumblue"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/rg_rigor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/rb_rigoroso"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/poppins"
+                android:text="Rigoroso"
+                android:textColor="@color/momentumblue" />
+
+            <RadioButton
+                android:id="@+id/rb_padrao"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:fontFamily="@font/poppins"
+                android:text="Padrão"
+                android:textColor="@color/momentumblue" />
+
+            <RadioButton
+                android:id="@+id/rb_flexivel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/poppins"
+                android:text="Flexível"
+                android:textColor="@color/momentumblue" />
+        </RadioGroup>
 
         <TextView
             android:id="@+id/tv_results_points"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="14sp"
             android:fontFamily="@font/poppins"
-            android:textColor="@color/momentumblue"
             android:lineSpacingExtra="4dp"
-            android:text="Carregando resultados..."/>
+            android:text="Carregando resultados..."
+            android:textColor="@color/momentumblue"
+            android:textSize="20sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:fontFamily="@font/poppins"
+            android:text="Momentum TUG&#10;Universidade Federal do Pará&#10;Laboratório de Neurologia Tropical"
+            android:textColor="@color/momentumblue"
+            android:textSize="16sp"
+            android:textStyle="italic" />
 
         <Button
             android:id="@+id/btn_back"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="24dp"
             android:background="@drawable/rounded_background"
             app:backgroundTint="@null"
-            android:textAllCaps="false"
-            android:text="Voltar"
             android:fontFamily="@font/poppins_semibold"
-            android:textColor="@color/momentumblue"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="24dp"/>
+            android:text="Voltar"
+            android:textAllCaps="false"
+            android:textColor="@color/momentumblue" />
 
 
         <Button
             android:id="@+id/btn_share"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
             android:background="@drawable/rounded_background"
             app:backgroundTint="@null"
-            android:textAllCaps="false"
-            android:text="Exportar / Compartilhar"
             android:fontFamily="@font/poppins_semibold"
-            android:textColor="@color/momentumblue"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="16dp"/>
+            android:text="Exportar / Compartilhar"
+            android:textAllCaps="false"
+            android:textColor="@color/momentumblue" />
 
     </LinearLayout>
 </ScrollView>
