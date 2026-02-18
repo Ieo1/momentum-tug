@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -36,6 +37,16 @@ public class ResultsActivity extends AppCompatActivity {
     private GraphView graphViewGyro;
     private GraphView graphViewAcel;
     private TextView tvResultsPoints;
+    private LinearLayout layoutResultsPoints;
+    private TextView tvTotalDurationValue;
+    private TextView tvStandDurationValue;
+    private TextView tvWalkOutDurationValue;
+    private TextView tvWalkBackDurationValue;
+    private TextView tvSitDurationValue;
+    private TextView tvG1PeakValue;
+    private TextView tvG2PeakValue;
+    private TextView tvA1PeakValue;
+    private TextView tvA2PeakValue;
     private Button btnBack;
     private Button btnShare;
 
@@ -57,6 +68,16 @@ public class ResultsActivity extends AppCompatActivity {
         graphViewGyro.setAsAcelGraph(false);
         graphViewAcel.setAsAcelGraph(true);
         tvResultsPoints = findViewById(R.id.tv_results_points);
+        layoutResultsPoints = findViewById(R.id.layout_results_points);
+        tvTotalDurationValue = findViewById(R.id.tv_total_duration_value);
+        tvStandDurationValue = findViewById(R.id.tv_stand_duration_value);
+        tvWalkOutDurationValue = findViewById(R.id.tv_walk_out_duration_value);
+        tvWalkBackDurationValue = findViewById(R.id.tv_walk_back_duration_value);
+        tvSitDurationValue = findViewById(R.id.tv_sit_duration_value);
+        tvG1PeakValue = findViewById(R.id.tv_g1_peak_value);
+        tvG2PeakValue = findViewById(R.id.tv_g2_peak_value);
+        tvA1PeakValue = findViewById(R.id.tv_a1_peak_value);
+        tvA2PeakValue = findViewById(R.id.tv_a2_peak_value);
         RadioGroup rgRigor = findViewById(R.id.rg_rigor);
         btnBack = findViewById(R.id.btn_back);
         btnShare = findViewById(R.id.btn_share);
@@ -142,6 +163,8 @@ public class ResultsActivity extends AppCompatActivity {
 
     private void displayCalculatedResults(DataTransform.ProcessedData gyroData, DataTransform.ProcessedData acelData, TextView tv) {
         if (gyroData == null || gyroData.keyPoints.size() < 5 || acelData == null || acelData.keyPoints.size() < 2) {
+            layoutResultsPoints.setVisibility(View.GONE);
+            tv.setVisibility(View.VISIBLE);
             tv.setText("Dados insuficientes para os cálculos.");
             return;
         }
@@ -155,6 +178,8 @@ public class ResultsActivity extends AppCompatActivity {
         TimeSeriesPoint pA2 = acelData.keyPoints.get(1);
 
         if (pInicio == null || pFim == null || pG1 == null || pG2 == null || pA1 == null || pA2 == null) {
+            layoutResultsPoints.setVisibility(View.GONE);
+            tv.setVisibility(View.VISIBLE);
             tv.setText("Alguns pontos chave não foram identificados para este nível de rigor.");
             return;
         }
@@ -164,19 +189,19 @@ public class ResultsActivity extends AppCompatActivity {
 //            totalDuration = gyroData.points.get(gyroData.points.size() - 1).getTime() - gyroData.points.get(0).getTime();
 //        }
 
-        StringBuilder sb = new StringBuilder();
-        sb.append(String.format(Locale.US, "Duração total do teste (s): %.3f \n", (pFim.getTime() - pInicio.getTime()) / 1000.0));
-        sb.append(String.format(Locale.US, "Duração do levantar-se (s): %.3f \n", (pA1.getTime() - pInicio.getTime()) / 1000.0));
-        sb.append(String.format(Locale.US, "Duração da caminhada de ida (s): %.3f \n", (pG1.getTime() - pA1.getTime()) / 1000.0));
-        sb.append(String.format(Locale.US, "Duração da caminhada de volta (s): %.3f \n", (pA2.getTime() - pG1.getTime()) / 1000.0));
-        sb.append(String.format(Locale.US, "Duração do sentar-se (s): %.3f \n", (pFim.getTime() - pA2.getTime()) / 1000.0));
-        sb.append("\n");
-        sb.append(String.format(Locale.US, "Velocidade angular máxima em G1 (rad/s): %.3f s ; %.4f \n", pG1.getTime() / 1000.0, pG1.getValue()));
-        sb.append(String.format(Locale.US, "Velocidade angular máxima em G2 (rad/s): %.3f s ; %.4f \n", pG2.getTime() / 1000.0, pG2.getValue()));
-        sb.append(String.format(Locale.US, "Aceleração linear máxima em A1: %.3f s ; %.4f \n", pA1.getTime() / 1000.0, pA1.getValue()));
-        sb.append(String.format(Locale.US, "Aceleração linear máxima em A2: %.3f s ; %.4f \n", pA2.getTime() / 1000.0, pA2.getValue()));
+        layoutResultsPoints.setVisibility(View.VISIBLE);
+        tv.setVisibility(View.GONE);
 
-        tv.setText(sb.toString());
+        tvTotalDurationValue.setText(String.format(Locale.US, "%.3f", (pFim.getTime() - pInicio.getTime()) / 1000.0));
+        tvStandDurationValue.setText(String.format(Locale.US, "%.3f", (pA1.getTime() - pInicio.getTime()) / 1000.0));
+        tvWalkOutDurationValue.setText(String.format(Locale.US, "%.3f", (pG1.getTime() - pA1.getTime()) / 1000.0));
+        tvWalkBackDurationValue.setText(String.format(Locale.US, "%.3f", (pA2.getTime() - pG1.getTime()) / 1000.0));
+        tvSitDurationValue.setText(String.format(Locale.US, "%.3f", (pFim.getTime() - pA2.getTime()) / 1000.0));
+
+        tvG1PeakValue.setText(String.format(Locale.US, "%.3f s ; %.4f", pG1.getTime() / 1000.0, pG1.getValue()));
+        tvG2PeakValue.setText(String.format(Locale.US, "%.3f s ; %.4f", pG2.getTime() / 1000.0, pG2.getValue()));
+        tvA1PeakValue.setText(String.format(Locale.US, "%.3f s ; %.4f", pA1.getTime() / 1000.0, pA1.getValue()));
+        tvA2PeakValue.setText(String.format(Locale.US, "%.3f s ; %.4f", pA2.getTime() / 1000.0, pA2.getValue()));
     }
 
     private void showShareOptions() {
