@@ -52,7 +52,7 @@
                 android:fontFamily="@font/poppins"
                 android:text="Avaliar a mobilidade"
                 android:textColor="@color/black"
-                android:textSize="22sp" />
+                android:textSize="16sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -76,7 +76,7 @@
                 android:fontFamily="@font/poppins"
                 android:text="Sensores inerciais de smartphone"
                 android:textColor="@color/black"
-                android:textSize="22sp" />
+                android:textSize="16sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -100,7 +100,7 @@
                 android:fontFamily="@font/poppins"
                 android:text="Após a emissão de um sinal sonoro emitido pelo smartphone, o participante levantou-se, caminhou 3 metros em linha reta, girou 180 graus, caminhou de volta para a cadeira, girou 180 graus e sentou-se na cadeira."
                 android:textColor="@color/black"
-                android:textSize="22sp" />
+                android:textSize="16sp" />
         </LinearLayout>
 
 
@@ -251,7 +251,7 @@
                     android:fontFamily="@font/poppins_semibold"
                     android:text="Duração total do teste (s):"
                     android:textColor="@color/black"
-                    android:textSize="20sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -278,7 +278,7 @@
                     android:fontFamily="@font/poppins_semibold"
                     android:text="Duração do levantar-se (s):"
                     android:textColor="@color/black"
-                    android:textSize="20sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -305,7 +305,7 @@
                     android:fontFamily="@font/poppins_semibold"
                     android:text="Duração da caminhada de ida (s):"
                     android:textColor="@color/black"
-                    android:textSize="20sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -332,7 +332,7 @@
                     android:fontFamily="@font/poppins_semibold"
                     android:text="Duração da caminhada de volta (s):"
                     android:textColor="@color/black"
-                    android:textSize="20sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -359,7 +359,7 @@
                     android:fontFamily="@font/poppins_semibold"
                     android:text="Duração do sentar-se (s):"
                     android:textColor="@color/black"
-                    android:textSize="20sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -383,10 +383,11 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/poppins"
+                    android:fontFamily="@font/poppins_semibold"
                     android:text="Velocidade angular máxima em G1 (rad/s):"
                     android:textColor="@color/black"
-                    android:textSize="20sp" />
+                    android:textStyle="bold"
+                    android:textSize="16sp" />
 
                 <TextView
                     android:id="@+id/tv_g1_peak_value"
@@ -409,10 +410,11 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/poppins"
+                    android:fontFamily="@font/poppins_semibold"
                     android:text="Velocidade angular máxima em G2 (rad/s):"
                     android:textColor="@color/black"
-                    android:textSize="20sp" />
+                    android:textStyle="bold"
+                    android:textSize="16sp" />
 
                 <TextView
                     android:id="@+id/tv_g2_peak_value"
@@ -435,10 +437,11 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/poppins"
+                    android:fontFamily="@font/poppins_semibold"
                     android:text="Aceleração linear máxima em A1 (m/s2):"
                     android:textColor="@color/black"
-                    android:textSize="20sp" />
+                    android:textStyle="bold"
+                    android:textSize="16sp" />
 
                 <TextView
                     android:id="@+id/tv_a1_peak_value"
@@ -460,10 +463,11 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/poppins"
+                    android:fontFamily="@font/poppins_semibold"
                     android:text="Aceleração linear máxima em A2 (m/s2):"
                     android:textColor="@color/black"
-                    android:textSize="20sp" />
+                    android:textStyle="bold"
+                    android:textSize="16sp" />
 
                 <TextView
                     android:id="@+id/tv_a2_peak_value"
@@ -482,7 +486,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:fontFamily="@font/poppins"
-            android:text="Momentum TUG&#10;Universidade Federal do Pará&#10;Laboratório de Neurologia Tropical"
+            android:text="Momentum TUG&#10;Universidade Federal do Pará&#10;Laboratório de Neurologia Tropical&#10;Laboratório de Estudos da Motricidade Humana"
             android:textColor="@color/black"
             android:textSize="16sp"
             android:textStyle="italic" />
