@@ -7,6 +7,7 @@ import java.util.List;
 public class SensorDataCollector {
 
     private final List<Double> deltas = new ArrayList<>();
+    private double primeiroTempoMs = -1;
     private double ultimoTempoMs = -1;
     private boolean primeiroEvento = true;
 
@@ -28,6 +29,7 @@ public class SensorDataCollector {
             deltas.add(delta);
         } else {
             primeiroEvento = false;
+            primeiroTempoMs = tempoMs;
         }
         ultimoTempoMs = tempoMs;
     }
@@ -49,8 +51,16 @@ public class SensorDataCollector {
     }
 
     public double getMediaHz() {
-        double mediaMs = getMediaMs();
-        return mediaMs > 0 ? 1000.0 / mediaMs : 0;
+        return getFrequenciaMediaRealHz();
+    }
+
+    public double getFrequenciaMediaRealHz() {
+        if (primeiroEvento || deltas.isEmpty()) return 0;
+
+        double duracaoTotalMs = ultimoTempoMs - primeiroTempoMs;
+        if (duracaoTotalMs <= 0) return 0;
+
+        return (deltas.size() * 1000.0) / duracaoTotalMs;
     }
 
     public double getMinMs() {
@@ -140,7 +150,7 @@ public class SensorDataCollector {
         sb.append("Sensor,").append(nomeSensor).append("\n");
         sb.append("Frequencia esperada (Hz),").append(frequenciaEsperadaHz).append("\n");
         sb.append("Media (ms),").append(getMediaMs()).append("\n");
-        sb.append("Media (Hz),").append(getMediaHz()).append("\n");
+        sb.append("Media (Hz) - intervalo real da tarefa,").append(getFrequenciaMediaRealHz()).append("\n");
         sb.append("Minimo (ms),").append(getMinMs()).append("\n");
         sb.append("Maximo (ms),").append(getMaxMs()).append("\n");
         sb.append("Mediana (ms),").append(getMedianaMs()).append("\n");
