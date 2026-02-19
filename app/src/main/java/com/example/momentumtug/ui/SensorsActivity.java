@@ -233,36 +233,40 @@ public class SensorsActivity extends AppCompatActivity {
             smartphoneModel = "Não identificado";
         }
 
+        String androidVersion = Build.VERSION.RELEASE == null ? "Não identificada" : Build.VERSION.RELEASE;
+        String androidInfo = String.format(Locale.US, "%s (API %d)", androidVersion, Build.VERSION.SDK_INT);
+
         String acelInfo = "Não disponível";
         if (acelSensor != null) {
             acelInfo = String.format(
                     Locale.US,
-                    "%s (%s) | Resolução: %.4f | Faixa máx.: %.2f",
+                    "%s | %s | versão %d",
                     Objects.toString(acelSensor.getName(), "Sensor sem nome"),
                     Objects.toString(acelSensor.getVendor(), "Fabricante não informado"),
-                    acelSensor.getResolution(),
-                    acelSensor.getMaximumRange());
+                    acelSensor.getVersion());
         }
 
         String gyroInfo = "Não disponível";
         if (gyroSensor != null) {
             gyroInfo = String.format(
                     Locale.US,
-                    "%s (%s) | Resolução: %.4f | Faixa máx.: %.2f",
+                    "%s | %s | versão %d",
                     Objects.toString(gyroSensor.getName(), "Sensor sem nome"),
                     Objects.toString(gyroSensor.getVendor(), "Fabricante não informado"),
-                    gyroSensor.getResolution(),
-                    gyroSensor.getMaximumRange());
+                    gyroSensor.getVersion());
         }
 
         return String.format(
                 Locale.US,
-                "Smartphone | %s\nAcelerômetro | %s\nGiroscópio | %s\nFreq. média acelerômetro (Hz) | %.2f\nFreq. média giroscópio (Hz) | %.2f",
+                "Smartphone | %s\nAndroid | %s\nAcelerômetro | %s\nGiroscópio | %s\nFreq. média acelerômetro (Hz) | %.2f\nJitter acelerômetro (desvio padrão ms) | %.3f\nFreq. média giroscópio (Hz) | %.2f\nJitter giroscópio (desvio padrão ms) | %.3f",
                 smartphoneModel,
+                androidInfo,
                 acelInfo,
                 gyroInfo,
                 dataAcel.getMediaHz(),
-                dataGyro.getMediaHz());
+                dataAcel.getDesvioPadrao(),
+                dataGyro.getMediaHz(),
+                dataGyro.getDesvioPadrao());
     }
 
     public void taskEnd(){
