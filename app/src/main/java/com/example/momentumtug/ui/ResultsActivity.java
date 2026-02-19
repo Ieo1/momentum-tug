@@ -49,6 +49,7 @@ public class ResultsActivity extends AppCompatActivity {
     private TextView tvA2PeakValue;
     private Button btnBack;
     private Button btnShare;
+    private TextView tvEquipmentInfo;
 
     private DataTransform.ProcessedData processedGyroRigoroso;
     private DataTransform.ProcessedData processedGyroPadrao;
@@ -81,8 +82,15 @@ public class ResultsActivity extends AppCompatActivity {
         RadioGroup rgRigor = findViewById(R.id.rg_rigor);
         btnBack = findViewById(R.id.btn_back);
         btnShare = findViewById(R.id.btn_share);
+        tvEquipmentInfo = findViewById(R.id.tv_equipment_info);
 
         TaskData config = TaskData.getInstance();
+        if (tvEquipmentInfo != null) {
+            String equipmentInfo = config.getEquipmentInfo();
+            if (equipmentInfo != null && !equipmentInfo.isEmpty()) {
+                tvEquipmentInfo.setText(equipmentInfo);
+            }
+        }
 
         String gyroRawData = config.getCsvBrutoGyro();
         String acelRawData = config.getCsvBrutoAcel();

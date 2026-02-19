@@ -44,6 +44,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Objects;
 
 public class SensorsActivity extends AppCompatActivity {
 
@@ -216,6 +217,58 @@ public class SensorsActivity extends AppCompatActivity {
         @Override public void onAccuracyChanged(Sensor sensor, int accuracy) {}
     };
 
+    private String buildEquipmentInfo() {
+        String manufacturer = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.trim();
+        String model = Build.MODEL == null ? "" : Build.MODEL.trim();
+        String smartphoneModel;
+        if (!manufacturer.isEmpty() && !model.isEmpty()) {
+            if (model.toLowerCase(Locale.ROOT).startsWith(manufacturer.toLowerCase(Locale.ROOT))) {
+                smartphoneModel = model;
+            } else {
+                smartphoneModel = manufacturer + " " + model;
+            }
+        } else if (!model.isEmpty()) {
+            smartphoneModel = model;
+        } else {
+            smartphoneModel = "Não identificado";
+        }
+
+        String androidVersion = Build.VERSION.RELEASE == null ? "Não identificada" : Build.VERSION.RELEASE;
+        String androidInfo = String.format(Locale.US, "%s (API %d)", androidVersion, Build.VERSION.SDK_INT);
+
+        String acelInfo = "Não disponível";
+        if (acelSensor != null) {
+            acelInfo = String.format(
+                    Locale.US,
+                    "%s | %s | versão %d",
+                    Objects.toString(acelSensor.getName(), "Sensor sem nome"),
+                    Objects.toString(acelSensor.getVendor(), "Fabricante não informado"),
+                    acelSensor.getVersion());
+        }
+
+        String gyroInfo = "Não disponível";
+        if (gyroSensor != null) {
+            gyroInfo = String.format(
+                    Locale.US,
+                    "%s | %s | versão %d",
+                    Objects.toString(gyroSensor.getName(), "Sensor sem nome"),
+                    Objects.toString(gyroSensor.getVendor(), "Fabricante não informado"),
+                    gyroSensor.getVersion());
+        }
+
+        return String.format(
+                Locale.US,
+                "Smartphone | %s\nAndroid | %s\nAcelerômetro | %s\nGiroscópio | %s\nFreq. média acelerômetro (Hz) | %.2f\nJitter acelerômetro (desvio padrão ms) | %.3f\nFreq. média giroscópio (Hz) | %.2f\nJitter giroscópio (desvio padrão ms) | %.3f",
+                smartphoneModel,
+                androidInfo,
+                acelInfo,
+                gyroInfo,
+                dataAcel.getMediaHz(),
+                dataAcel.getDesvioPadrao(),
+                dataGyro.getMediaHz(),
+                dataGyro.getDesvioPadrao());
+    }
+
     public void taskEnd(){
         rodando = false;
         timerHandler.removeCallbacks(updateTimerRunnable);
@@ -223,6 +276,7 @@ public class SensorsActivity extends AppCompatActivity {
         stopSensorReading();
         TaskData.getInstance().setAcelData(dataAcel.gerarRelatorioCsv("Acelerômetro"), acelData.toString());
         TaskData.getInstance().setGyroData(dataGyro.gerarRelatorioCsv("Giroscópio"), gyroData.toString());
+        TaskData.getInstance().setEquipmentInfo(buildEquipmentInfo());
         Intent intent = new Intent(this, ResultsActivity.class);
         startActivity(intent);
     }
