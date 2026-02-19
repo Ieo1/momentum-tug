@@ -6,6 +6,7 @@ public class TaskData {
     private String csvBrutoAcel;
     private String csvGeralGyro;
     private String csvBrutoGyro;
+    private String equipmentInfo;
 
     // Parameters for Markov Chain and Segmentation
     private int kmeansStates = 7;
@@ -51,6 +52,14 @@ public class TaskData {
         return csvBrutoGyro;
     }
 
+    public void setEquipmentInfo(String equipmentInfo) {
+        this.equipmentInfo = equipmentInfo;
+    }
+
+    public String getEquipmentInfo() {
+        return equipmentInfo;
+    }
+
     // Getters and Setters for Parameters
     public int getKmeansStates() { return kmeansStates; }
     public void setKmeansStates(int val) { this.kmeansStates = val; }
@@ -78,5 +87,6 @@ public class TaskData {
         csvBrutoAcel = null;
         csvGeralGyro = null;
         csvBrutoGyro = null;
+        equipmentInfo = null;
     }
 }
