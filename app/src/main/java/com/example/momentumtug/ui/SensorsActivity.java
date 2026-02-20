@@ -258,20 +258,13 @@ public class SensorsActivity extends AppCompatActivity {
 
         return String.format(
                 Locale.US,
-                "Smartphone: %s\n" +
-                        "Android: %s\n" +
-                        "Acelerômetro: %s\n" +
-                        "Giroscópio: %s\n" +
-                        "Freq. média acelerômetro (Hz): %.2f\n" +
-                        "Jitter acelerômetro (desvio padrão ms): %.3f\n" +
-                        "Freq. média giroscópio (Hz): %.2f\n" +
-                        "Jitter giroscópio (desvio padrão ms): %.3f",
+                "Smartphone: %s\nAndroid: %s\n\nAcelerômetro:\n%s\nMédia (Hz): %.2f\nJitter (DP Hz): %.3f\n\nGiroscópio:\n%s\nMédia (Hz): %.2f\nJitter (DP Hz): %.3f",
                 smartphoneModel,
                 androidInfo,
                 acelInfo,
-                gyroInfo,
                 dataAcel.getMediaHz(),
                 dataAcel.getDesvioPadrao(),
+                gyroInfo,
                 dataGyro.getMediaHz(),
                 dataGyro.getDesvioPadrao());
     }
