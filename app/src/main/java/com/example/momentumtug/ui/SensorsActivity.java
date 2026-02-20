@@ -258,7 +258,14 @@ public class SensorsActivity extends AppCompatActivity {
 
         return String.format(
                 Locale.US,
-                "Smartphone: %s\nAndroid: %s\n\nAcelerômetro:\n%s\nMédia (Hz): %.2f\nJitter (DP Hz): %.3f\n\nGiroscópio:\n%s\nMédia (Hz): %.2f\nJitter (DP Hz): %.3f",
+                "Smartphone: %s\n" +
+                        "Android: %s\n\n" +
+                        "Acelerômetro:\n%s\n" +
+                        "Média de frequência de captura (Hz): %.2f\n" +
+                        "Jitter/DP (Hz): %.3f\n\n" +
+                        "Giroscópio:\n%s\n" +
+                        "Média de frequência de captura (Hz): %.2f\n" +
+                        "Jitter/DP (Hz): %.3f",
                 smartphoneModel,
                 androidInfo,
                 acelInfo,
