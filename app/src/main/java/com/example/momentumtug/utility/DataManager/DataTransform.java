@@ -100,7 +100,7 @@ public class DataTransform {
         // 6. Normalizar [0, 1]
         //List<TimeSeriesPoint> normalizedPoints = normalizeSeries(points);
 
-        // Identificação de picos no intervalo do Giroscópio com restrição de janela de 2s
+        // Identificação de picos do Acel no intervalo do Giroscópio
         List<TimeSeriesPoint> keyPoints = identifyAcelKeyPointsInRange(points, startTime, endTime);
 
         return new ProcessedData(points, keyPoints);
@@ -308,7 +308,7 @@ public class DataTransform {
 
     private static List<TimeSeriesPoint> identifyGyroKeyPoints(List<TimeSeriesPoint> points, int[] stableStates, TaskData config) {
         List<TimeSeriesPoint> keyPoints = new ArrayList<>(Collections.nCopies(5, (TimeSeriesPoint)null));
-        int startIndex = findStartIndex(stableStates, config);
+        int startIndex = findStartIndex(points, stableStates, config);
         int endIndex = findEndIndex(stableStates, config);
         if (startIndex == -1 || endIndex == -1 || startIndex >= endIndex) {
             if (startIndex != -1) keyPoints.set(0, points.get(startIndex));
@@ -332,76 +332,72 @@ public class DataTransform {
         List<TimeSeriesPoint> keyPoints = new ArrayList<>(Collections.nCopies(2, (TimeSeriesPoint)null));
         if (startTime < 0 || endTime < 0 || startTime >= endTime) return keyPoints;
 
-        int startIdx = -1, endIdx = -1;
-        for (int i = 0; i < points.size(); i++) {
-            if (startIdx == -1 && points.get(i).getTime() >= startTime) startIdx = i;
-            if (points.get(i).getTime() <= endTime) endIdx = i;
-        }
+        float a1StartMs = startTime;
+        float a1EndMs = Math.min(startTime + 1500f, endTime);
+        float a2StartMs = Math.max(startTime, endTime - 1500f);
+        float a2EndMs = endTime;
 
-        if (startIdx != -1 && endIdx != -1 && startIdx < endIdx) {
-            // Garantir limites para busca de picos locais
-            int searchStart = Math.max(1, startIdx);
-            int searchEnd = Math.min(points.size() - 2, endIdx);
+        TimeSeriesPoint a1 = findMaxPeakPointInWindow(points, a1StartMs, a1EndMs);
+        TimeSeriesPoint a2 = findMaxPeakPointInWindow(points, a2StartMs, a2EndMs);
 
-            List<Integer> allPeakIndices = new ArrayList<>();
-            for (int i = searchStart; i <= searchEnd; i++) {
-                if (points.get(i).getValue() > points.get(i - 1).getValue() && 
-                    points.get(i).getValue() > points.get(i + 1).getValue()) {
-                    allPeakIndices.add(i);
-                }
-            }
-            
-            if (allPeakIndices.isEmpty()) return keyPoints;
-            
-            // 1. Encontrar o pico de maior magnitude absoluta no intervalo
-            int bestIdx = allPeakIndices.get(0);
-            float maxVal = points.get(bestIdx).getValue();
-            for (int idx : allPeakIndices) {
-                if (points.get(idx).getValue() > maxVal) {
-                    maxVal = points.get(idx).getValue();
-                    bestIdx = idx;
-                }
-            }
-            TimeSeriesPoint p1 = points.get(bestIdx);
-            
-            // 2. Buscar o próximo maior fora da janela de 2s (2000ms)
-            int secondBestIdx = -1;
-            float secondMaxVal = -1;
-            float windowMs = 2000f; // Requisito: janela de 2s
-            
-            for (int idx : allPeakIndices) {
-                // Verificar se está fora da janela temporal de 2s em relação ao melhor pico
-                if (Math.abs(points.get(idx).getTime() - p1.getTime()) > windowMs) {
-                    if (points.get(idx).getValue() > secondMaxVal) {
-                        secondMaxVal = points.get(idx).getValue();
-                        secondBestIdx = idx;
-                    }
-                }
-            }
-            
-            if (secondBestIdx != -1) {
-                TimeSeriesPoint p2 = points.get(secondBestIdx);
-                // Ordenar cronologicamente: A1 (Levantar), A2 (Abaixar)
-                if (p1.getTime() < p2.getTime()) {
-                    keyPoints.set(0, p1);
-                    keyPoints.set(1, p2);
-                } else {
-                    keyPoints.set(0, p2);
-                    keyPoints.set(1, p1);
-                }
-            } else {
-                // Se só encontrar um pico isolado
-                keyPoints.set(0, p1); 
-            }
-        }
+        if (a1 != null) keyPoints.set(0, a1);
+        if (a2 != null) keyPoints.set(1, a2);
+
         return keyPoints;
     }
 
-    private static int findStartIndex(int[] stableStates, TaskData config) {
+    private static TimeSeriesPoint findMaxPeakPointInWindow(List<TimeSeriesPoint> points, float windowStartMs, float windowEndMs) {
+        if (points == null || points.size() < 3 || windowStartMs >= windowEndMs) return null;
+
+        int firstInWindow = -1;
+        int lastInWindow = -1;
+        for (int i = 0; i < points.size(); i++) {
+            float t = points.get(i).getTime();
+            if (firstInWindow == -1 && t >= windowStartMs) firstInWindow = i;
+            if (t <= windowEndMs) lastInWindow = i;
+        }
+
+        if (firstInWindow == -1 || lastInWindow == -1 || firstInWindow > lastInWindow) return null;
+
+        int searchStart = Math.max(1, firstInWindow);
+        int searchEnd = Math.min(points.size() - 2, lastInWindow);
+        if (searchStart > searchEnd) return null;
+
+        int bestPeakIdx = -1;
+        float bestPeakVal = -Float.MAX_VALUE;
+        for (int i = searchStart; i <= searchEnd; i++) {
+            float curr = points.get(i).getValue();
+            if (curr > points.get(i - 1).getValue() && curr > points.get(i + 1).getValue()) {
+                if (curr > bestPeakVal) {
+                    bestPeakVal = curr;
+                    bestPeakIdx = i;
+                }
+            }
+        }
+
+        if (bestPeakIdx == -1) return null;
+        return points.get(bestPeakIdx);
+    }
+
+    private static int findStartIndex(List<TimeSeriesPoint> points, int[] stableStates, TaskData config) {
+        if (points == null || points.size() != stableStates.length) return -1;
+
+        // Regra de negócio: início do movimento só pode ocorrer após 4000ms da captura
+        final float minStartTimeMs = 4000f;
+
         for (int i = 1; i < stableStates.length; i++) {
+            if (points.get(i).getTime() < minStartTimeMs) continue;
+
             if (stableStates[i-1] == 0 && stableStates[i] > 0) {
                 int idx = i;
-                if (config.isLookbackStart()) idx = Math.max(0, i - config.getLookbackStartSamples());
+                if (config.isLookbackStart()) {
+                    idx = Math.max(0, i - config.getLookbackStartSamples());
+                    // Após o lookback, garantir novamente a restrição de >= 4000ms
+                    while (idx < points.size() && points.get(idx).getTime() < minStartTimeMs) {
+                        idx++;
+                    }
+                    if (idx >= points.size()) return -1;
+                }
                 return idx;
             }
         }
