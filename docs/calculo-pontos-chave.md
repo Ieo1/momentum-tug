@@ -19,6 +19,9 @@ Regra:
 - encontrar o primeiro índice `i` tal que `stableStates[i-1] == 0 && stableStates[i] > 0`
 - opcionalmente aplicar *lookback* (`TaskData`) para recuar alguns samples
 
+Regra adicional:
+- o Início só pode ser marcado em timestamps **>= 4000 ms** após o início da captura
+
 ## Fim do movimento (Gyro)
 
 É identificado ao percorrer os estados estáveis de trás para frente, no primeiro retorno para o estado 0 (repouso).
@@ -45,11 +48,11 @@ São detectados no intervalo temporal delimitado por Início/Fim do giroscópio.
 
 Passos:
 1. `A1`: procurar picos locais no intervalo `[Início, Início + 1500 ms]` e escolher o de maior amplitude
-2. `A2`: procurar picos locais no intervalo `[Início + 3500 ms, Fim]` e escolher o de maior amplitude
+2. `A2`: procurar picos locais no intervalo `[Fim - 1500 ms, Fim]` e escolher o de maior amplitude
 
 Resultado:
 - `A1` = maior pico na janela inicial de 1500 ms após o Início
-- `A2` = maior pico na janela tardia de 3500 ms após o Início até o Fim
+- `A2` = maior pico na janela final de 1500 ms antes do Fim
 
 Se não houver pico local em alguma janela, o respectivo ponto fica nulo.
 

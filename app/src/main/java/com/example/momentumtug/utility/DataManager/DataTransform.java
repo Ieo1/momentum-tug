@@ -308,7 +308,7 @@ public class DataTransform {
 
     private static List<TimeSeriesPoint> identifyGyroKeyPoints(List<TimeSeriesPoint> points, int[] stableStates, TaskData config) {
         List<TimeSeriesPoint> keyPoints = new ArrayList<>(Collections.nCopies(5, (TimeSeriesPoint)null));
-        int startIndex = findStartIndex(stableStates, config);
+        int startIndex = findStartIndex(points, stableStates, config);
         int endIndex = findEndIndex(stableStates, config);
         if (startIndex == -1 || endIndex == -1 || startIndex >= endIndex) {
             if (startIndex != -1) keyPoints.set(0, points.get(startIndex));
@@ -334,7 +334,7 @@ public class DataTransform {
 
         float a1StartMs = startTime;
         float a1EndMs = Math.min(startTime + 1500f, endTime);
-        float a2StartMs = startTime + 3500f;
+        float a2StartMs = Math.max(startTime, endTime - 1500f);
         float a2EndMs = endTime;
 
         TimeSeriesPoint a1 = findMaxPeakPointInWindow(points, a1StartMs, a1EndMs);
@@ -379,11 +379,25 @@ public class DataTransform {
         return points.get(bestPeakIdx);
     }
 
-    private static int findStartIndex(int[] stableStates, TaskData config) {
+    private static int findStartIndex(List<TimeSeriesPoint> points, int[] stableStates, TaskData config) {
+        if (points == null || points.size() != stableStates.length) return -1;
+
+        // Regra de negócio: início do movimento só pode ocorrer após 4000ms da captura
+        final float minStartTimeMs = 4000f;
+
         for (int i = 1; i < stableStates.length; i++) {
+            if (points.get(i).getTime() < minStartTimeMs) continue;
+
             if (stableStates[i-1] == 0 && stableStates[i] > 0) {
                 int idx = i;
-                if (config.isLookbackStart()) idx = Math.max(0, i - config.getLookbackStartSamples());
+                if (config.isLookbackStart()) {
+                    idx = Math.max(0, i - config.getLookbackStartSamples());
+                    // Após o lookback, garantir novamente a restrição de >= 4000ms
+                    while (idx < points.size() && points.get(idx).getTime() < minStartTimeMs) {
+                        idx++;
+                    }
+                    if (idx >= points.size()) return -1;
+                }
                 return idx;
             }
         }
