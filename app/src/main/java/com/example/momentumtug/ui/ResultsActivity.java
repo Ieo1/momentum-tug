@@ -213,9 +213,9 @@ public class ResultsActivity extends AppCompatActivity {
                 && walkDurationsWithinLimit;
 
         if (isValidated) {
-            message = "Teste validado.";
+            message = "";
         } else {
-            message = "Atenção: os tempos sugerem marcação incorreta. Recomendamos refazer o teste.";
+            message = "Marcação incorreta dos pontos chave. Tente outro filtro ou refaça o teste.";
         }
 
         showValidationAlert(message, isValidated);
@@ -231,7 +231,7 @@ public class ResultsActivity extends AppCompatActivity {
         }
 
         validationAlertDialog = new AlertDialog.Builder(this)
-                .setTitle("Validação do teste")
+                .setTitle(isValidated ? "Teste validado." : "ATENÇÃO")
                 .setIcon(isValidated ? android.R.drawable.checkbox_on_background : android.R.drawable.ic_dialog_alert)
                 .setMessage(message)
                 .setPositiveButton("OK", null)
