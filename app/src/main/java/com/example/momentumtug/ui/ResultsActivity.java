@@ -59,6 +59,8 @@ public class ResultsActivity extends AppCompatActivity {
     private DataTransform.ProcessedData processedAcelPadrao;
     private DataTransform.ProcessedData processedAcelFlexivel;
 
+    private AlertDialog validationAlertDialog;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -178,7 +180,7 @@ public class ResultsActivity extends AppCompatActivity {
 
         if (gyroData == null || gyroData.keyPoints.size() < 5 || acelData == null || acelData.keyPoints.size() < 2) {
             message = "Não foi possível validar o teste para este filtro.";
-            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            showValidationAlert(message, false);
             return;
         }
 
@@ -190,7 +192,7 @@ public class ResultsActivity extends AppCompatActivity {
 
         if (pInicio == null || pFim == null || pG1 == null || pA1 == null || pA2 == null) {
             message = "Não foi possível validar o teste para este filtro.";
-            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            showValidationAlert(message, false);
             return;
         }
 
@@ -202,13 +204,41 @@ public class ResultsActivity extends AppCompatActivity {
         boolean standIsShorterThanBothWalks = standDuration < walkOutDuration && standDuration < walkBackDuration;
         boolean sitIsShorterThanBothWalks = sitDuration < walkOutDuration && sitDuration < walkBackDuration;
 
-        if (standIsShorterThanBothWalks && sitIsShorterThanBothWalks) {
-            message = "Teste provavelmente realizado corretamente para este filtro.";
+        boolean isValidated = standIsShorterThanBothWalks && sitIsShorterThanBothWalks;
+
+        if (isValidated) {
+            message = "Teste validado.";
         } else {
             message = "Atenção: os tempos sugerem marcação incorreta. Recomendamos refazer o teste.";
         }
 
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+        showValidationAlert(message, isValidated);
+    }
+
+    private void showValidationAlert(String message, boolean isValidated) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+
+        if (validationAlertDialog != null && validationAlertDialog.isShowing()) {
+            validationAlertDialog.dismiss();
+        }
+
+        validationAlertDialog = new AlertDialog.Builder(this)
+                .setTitle("Validação do teste")
+                .setIcon(isValidated ? android.R.drawable.checkbox_on_background : android.R.drawable.ic_dialog_alert)
+                .setMessage(message)
+                .setPositiveButton("OK", null)
+                .create();
+        validationAlertDialog.show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (validationAlertDialog != null && validationAlertDialog.isShowing()) {
+            validationAlertDialog.dismiss();
+        }
+        super.onDestroy();
     }
 
     private void displayCalculatedResults(DataTransform.ProcessedData gyroData, DataTransform.ProcessedData acelData, TextView tv) {
