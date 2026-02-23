@@ -204,7 +204,13 @@ public class ResultsActivity extends AppCompatActivity {
         boolean standIsShorterThanBothWalks = standDuration < walkOutDuration && standDuration < walkBackDuration;
         boolean sitIsShorterThanBothWalks = sitDuration < walkOutDuration && sitDuration < walkBackDuration;
 
-        boolean isValidated = standIsShorterThanBothWalks && sitIsShorterThanBothWalks;
+        float maxWalkDuration = Math.max(walkOutDuration, walkBackDuration);
+        float minWalkDuration = Math.min(walkOutDuration, walkBackDuration);
+        boolean walkDurationsWithinLimit = minWalkDuration > 0 && (maxWalkDuration / minWalkDuration) < 2.5f;
+
+        boolean isValidated = standIsShorterThanBothWalks
+                && sitIsShorterThanBothWalks
+                && walkDurationsWithinLimit;
 
         if (isValidated) {
             message = "Teste validado.";
