@@ -59,6 +59,8 @@ public class ResultsActivity extends AppCompatActivity {
     private DataTransform.ProcessedData processedAcelPadrao;
     private DataTransform.ProcessedData processedAcelFlexivel;
 
+    private AlertDialog validationAlertDialog;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -151,7 +153,10 @@ public class ResultsActivity extends AppCompatActivity {
     }
 
     private void updateUI(DataTransform.ProcessedData gyroData, DataTransform.ProcessedData acelData) {
-        if (gyroData == null || acelData == null) return;
+        if (gyroData == null || acelData == null) {
+            showTestValidationMessage(null, null);
+            return;
+        }
 
         graphViewGyro.setData(gyroData.points);
         graphViewGyro.setKeyPoints(gyroData.keyPoints);
@@ -167,6 +172,79 @@ public class ResultsActivity extends AppCompatActivity {
         graphViewAcel.setExtraKeyPoints(gyroStartEndPoints);
 
         displayCalculatedResults(gyroData, acelData, tvResultsPoints);
+        showTestValidationMessage(gyroData, acelData);
+    }
+
+    private void showTestValidationMessage(DataTransform.ProcessedData gyroData, DataTransform.ProcessedData acelData) {
+        String message;
+
+        if (gyroData == null || gyroData.keyPoints.size() < 5 || acelData == null || acelData.keyPoints.size() < 2) {
+            message = "Não foi possível validar o teste para este filtro.";
+            showValidationAlert(message, false);
+            return;
+        }
+
+        TimeSeriesPoint pInicio = gyroData.keyPoints.get(0);
+        TimeSeriesPoint pFim = gyroData.keyPoints.get(1);
+        TimeSeriesPoint pG1 = gyroData.keyPoints.get(3);
+        TimeSeriesPoint pA1 = acelData.keyPoints.get(0);
+        TimeSeriesPoint pA2 = acelData.keyPoints.get(1);
+
+        if (pInicio == null || pFim == null || pG1 == null || pA1 == null || pA2 == null) {
+            message = "Não foi possível validar o teste para este filtro.";
+            showValidationAlert(message, false);
+            return;
+        }
+
+        float standDuration = pA1.getTime() - pInicio.getTime();
+        float walkOutDuration = pG1.getTime() - pA1.getTime();
+        float walkBackDuration = pA2.getTime() - pG1.getTime();
+        float sitDuration = pFim.getTime() - pA2.getTime();
+
+        boolean standIsShorterThanBothWalks = standDuration < walkOutDuration && standDuration < walkBackDuration;
+        boolean sitIsShorterThanBothWalks = sitDuration < walkOutDuration && sitDuration < walkBackDuration;
+
+        float maxWalkDuration = Math.max(walkOutDuration, walkBackDuration);
+        float minWalkDuration = Math.min(walkOutDuration, walkBackDuration);
+        boolean walkDurationsWithinLimit = minWalkDuration > 0 && (maxWalkDuration / minWalkDuration) < 2.5f;
+
+        boolean isValidated = standIsShorterThanBothWalks
+                && sitIsShorterThanBothWalks
+                && walkDurationsWithinLimit;
+
+        if (isValidated) {
+            message = "Teste validado.";
+        } else {
+            message = "Atenção: os tempos sugerem marcação incorreta. Recomendamos refazer o teste.";
+        }
+
+        showValidationAlert(message, isValidated);
+    }
+
+    private void showValidationAlert(String message, boolean isValidated) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+
+        if (validationAlertDialog != null && validationAlertDialog.isShowing()) {
+            validationAlertDialog.dismiss();
+        }
+
+        validationAlertDialog = new AlertDialog.Builder(this)
+                .setTitle("Validação do teste")
+                .setIcon(isValidated ? android.R.drawable.checkbox_on_background : android.R.drawable.ic_dialog_alert)
+                .setMessage(message)
+                .setPositiveButton("OK", null)
+                .create();
+        validationAlertDialog.show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (validationAlertDialog != null && validationAlertDialog.isShowing()) {
+            validationAlertDialog.dismiss();
+        }
+        super.onDestroy();
     }
 
     private void displayCalculatedResults(DataTransform.ProcessedData gyroData, DataTransform.ProcessedData acelData, TextView tv) {
