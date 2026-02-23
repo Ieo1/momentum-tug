@@ -151,7 +151,10 @@ public class ResultsActivity extends AppCompatActivity {
     }
 
     private void updateUI(DataTransform.ProcessedData gyroData, DataTransform.ProcessedData acelData) {
-        if (gyroData == null || acelData == null) return;
+        if (gyroData == null || acelData == null) {
+            showTestValidationMessage(null, null);
+            return;
+        }
 
         graphViewGyro.setData(gyroData.points);
         graphViewGyro.setKeyPoints(gyroData.keyPoints);
@@ -167,6 +170,45 @@ public class ResultsActivity extends AppCompatActivity {
         graphViewAcel.setExtraKeyPoints(gyroStartEndPoints);
 
         displayCalculatedResults(gyroData, acelData, tvResultsPoints);
+        showTestValidationMessage(gyroData, acelData);
+    }
+
+    private void showTestValidationMessage(DataTransform.ProcessedData gyroData, DataTransform.ProcessedData acelData) {
+        String message;
+
+        if (gyroData == null || gyroData.keyPoints.size() < 5 || acelData == null || acelData.keyPoints.size() < 2) {
+            message = "Não foi possível validar o teste para este filtro.";
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        TimeSeriesPoint pInicio = gyroData.keyPoints.get(0);
+        TimeSeriesPoint pFim = gyroData.keyPoints.get(1);
+        TimeSeriesPoint pG1 = gyroData.keyPoints.get(3);
+        TimeSeriesPoint pA1 = acelData.keyPoints.get(0);
+        TimeSeriesPoint pA2 = acelData.keyPoints.get(1);
+
+        if (pInicio == null || pFim == null || pG1 == null || pA1 == null || pA2 == null) {
+            message = "Não foi possível validar o teste para este filtro.";
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        float standDuration = pA1.getTime() - pInicio.getTime();
+        float walkOutDuration = pG1.getTime() - pA1.getTime();
+        float walkBackDuration = pA2.getTime() - pG1.getTime();
+        float sitDuration = pFim.getTime() - pA2.getTime();
+
+        boolean standIsShorterThanBothWalks = standDuration < walkOutDuration && standDuration < walkBackDuration;
+        boolean sitIsShorterThanBothWalks = sitDuration < walkOutDuration && sitDuration < walkBackDuration;
+
+        if (standIsShorterThanBothWalks && sitIsShorterThanBothWalks) {
+            message = "Teste provavelmente realizado corretamente para este filtro.";
+        } else {
+            message = "Atenção: os tempos sugerem marcação incorreta. Recomendamos refazer o teste.";
+        }
+
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 
     private void displayCalculatedResults(DataTransform.ProcessedData gyroData, DataTransform.ProcessedData acelData, TextView tv) {
