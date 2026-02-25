@@ -426,14 +426,31 @@ public class DataTransform {
         List<Integer> peaks = new ArrayList<>();
         if (start < 0) start = 0;
         if (end >= points.size()) end = points.size() - 1;
-        
+
         for (int i = start + 1; i < end; i++) {
-            if (points.get(i).getValue() > points.get(i-1).getValue() && points.get(i).getValue() > points.get(i+1).getValue()) peaks.add(i);
+            if (points.get(i).getValue() > points.get(i-1).getValue() && points.get(i).getValue() > points.get(i+1).getValue()) {
+                peaks.add(i);
+            }
         }
+
         Collections.sort(peaks, (a, b) -> Float.compare(points.get(b).getValue(), points.get(a).getValue()));
+
         List<Integer> topTwo = new ArrayList<>();
-        if (peaks.size() >= 1) topTwo.add(peaks.get(0));
-        if (peaks.size() >= 2) topTwo.add(peaks.get(1));
+        if (peaks.isEmpty()) return topTwo;
+
+        int highestPeakIndex = peaks.get(0);
+        topTwo.add(highestPeakIndex);
+
+        final float minPeakDistanceMs = 1000f;
+        for (int i = 1; i < peaks.size(); i++) {
+            int candidateIndex = peaks.get(i);
+            float distanceMs = Math.abs(points.get(candidateIndex).getTime() - points.get(highestPeakIndex).getTime());
+            if (distanceMs >= minPeakDistanceMs) {
+                topTwo.add(candidateIndex);
+                break;
+            }
+        }
+
         Collections.sort(topTwo);
         return topTwo;
     }
