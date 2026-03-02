@@ -333,8 +333,8 @@ public class DataTransform {
         if (startTime < 0 || endTime < 0 || startTime >= endTime) return keyPoints;
 
         float a1StartMs = startTime;
-        float a1EndMs = Math.min(startTime + 1500f, endTime);
-        float a2StartMs = Math.max(startTime, endTime - 1500f);
+        float a1EndMs = Math.min(startTime + 1250f, endTime);
+        float a2StartMs = Math.max(startTime, endTime - 1250f);
         float a2EndMs = endTime;
 
         TimeSeriesPoint a1 = findMaxPeakPointInWindow(points, a1StartMs, a1EndMs);

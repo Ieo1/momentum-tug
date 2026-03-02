@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">Momentum TUG</string>
-    <string name="last_update_label">Última atualização do código: %1$s</string>
+    <string name="last_update_label">Última atualização: %1$s</string>
 </resources>
