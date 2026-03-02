@@ -2,6 +2,14 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+val gitLastUpdate: String = runCatching {
+    val process = ProcessBuilder("git", "log", "-1", "--format=%cd", "--date=format:%Y-%m-%d %H:%M")
+        .directory(rootDir)
+        .redirectErrorStream(true)
+        .start()
+    process.inputStream.bufferedReader().readText().trim().ifBlank { "indisponível" }
+}.getOrElse { "indisponível" }
+
 android {
     namespace = "com.example.momentumtug"
     compileSdk = 35
@@ -12,6 +20,7 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "LAST_CODE_UPDATE", "\"$gitLastUpdate\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -25,6 +34,11 @@ android {
             )
         }
     }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
