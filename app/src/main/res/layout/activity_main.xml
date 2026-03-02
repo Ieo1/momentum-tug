@@ -129,13 +129,17 @@
         app:layout_constraintVertical_bias="0.7"
         />
 
-
-
-
-
-
-
-
-
+    <TextView
+        android:id="@+id/textView_main_lastUpdate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:fontFamily="@font/poppins"
+        android:textColor="@color/momentumblue"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:text="Última atualização: 2026-03-02 10:30" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

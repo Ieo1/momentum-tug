@@ -1,6 +1,5 @@
 package com.example.momentumtug.ui;
 
-import android.Manifest;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -10,18 +9,17 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.momentumtug.BuildConfig;
 import com.example.momentumtug.R;
 
 public class MainActivity extends AppCompatActivity{
 
-    private ImageView imageLogo;
-    private TextView textLogo;
+    private TextView textLastUpdate;
 
     private Button buttonOque, buttonInstruc, buttonRodar;
 
@@ -42,6 +40,7 @@ public class MainActivity extends AppCompatActivity{
         setContentView(R.layout.activity_main);
 
         bindViews();
+        applyLastUpdateLabel();
 
         buttonOque.setOnClickListener(view -> {
 
@@ -82,6 +81,12 @@ public class MainActivity extends AppCompatActivity{
         buttonOque = findViewById(R.id.button_main_oque);
         buttonInstruc = findViewById(R.id.button_main_instru);
         buttonRodar = findViewById(R.id.button_main_rodar);
+        textLastUpdate = findViewById(R.id.textView_main_lastUpdate);
+    }
+
+    private void applyLastUpdateLabel() {
+        String updateDate = BuildConfig.LAST_CODE_UPDATE;
+        textLastUpdate.setText(getString(R.string.last_update_label, updateDate));
     }
 
     private void continuar(boolean hasAcel, boolean hasGyro){
