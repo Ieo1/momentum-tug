@@ -43,11 +43,11 @@ public class MainActivity extends AppCompatActivity{
         applyLastUpdateLabel();
 
         buttonOque.setOnClickListener(view -> {
-
+            openHelpAssistant("O que é o TUG?");
         });
 
         buttonInstruc.setOnClickListener(view -> {
-
+            openHelpAssistant("Como fazer o teste?");
         });
 
         buttonRodar.setOnClickListener(view -> {
@@ -95,6 +95,12 @@ public class MainActivity extends AppCompatActivity{
         i.putExtra("HAS_GYRO", hasGyro);
         startActivity(i);
         finish();
+    }
+
+    private void openHelpAssistant(String initialQuestion) {
+        Intent intent = new Intent(this, HelpAssistantActivity.class);
+        intent.putExtra(HelpAssistantActivity.EXTRA_INITIAL_QUESTION, initialQuestion);
+        startActivity(intent);
     }
 
     private boolean hasAccelerometer() {

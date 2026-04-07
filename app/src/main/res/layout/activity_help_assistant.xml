@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/momentumbackground"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/poppins_semibold"
+        android:text="Assistente de instruções"
+        android:textColor="@color/momentumblue"
+        android:textSize="26sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/poppins"
+        android:text="Tire dúvidas sobre o uso do Momentum TUG. O assistente não fornece diagnóstico, prognóstico ou conduta clínica."
+        android:textColor="@color/black"
+        android:textSize="14sp" />
+
+    <ScrollView
+        android:id="@+id/scroll_assistant_history"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="16dp"
+        android:layout_weight="1"
+        android:background="@color/white"
+        android:padding="12dp">
+
+        <TextView
+            android:id="@+id/tv_assistant_history"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/poppins"
+            android:textColor="@color/black"
+            android:textSize="16sp" />
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/tv_assistant_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/poppins"
+        android:textColor="@color/momentumblue"
+        android:textSize="13sp" />
+
+    <EditText
+        android:id="@+id/edit_assistant_question"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/poppins"
+        android:hint="Digite sua pergunta"
+        android:imeOptions="actionSend"
+        android:inputType="textCapSentences|textMultiLine"
+        android:maxLines="4"
+        android:minHeight="48dp"
+        android:textColor="@color/black"
+        android:textColorHint="#666666"
+        android:textSize="16sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_assistant_back"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/rounded_background"
+            android:fontFamily="@font/poppins_semibold"
+            android:text="Voltar"
+            android:textAllCaps="false"
+            android:textColor="@color/momentumblue"
+            app:backgroundTint="@null" />
+
+        <Button
+            android:id="@+id/btn_assistant_send"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:background="@drawable/rounded_background"
+            android:fontFamily="@font/poppins_semibold"
+            android:text="Perguntar"
+            android:textAllCaps="false"
+            android:textColor="@color/momentumblue"
+            app:backgroundTint="@null" />
+    </LinearLayout>
+</LinearLayout>

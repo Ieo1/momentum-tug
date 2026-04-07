@@ -1,0 +1,7 @@
+name = "momentum-tug-assistant"
+main = "server.js"
+compatibility_date = "2026-04-07"
+
+[vars]
+OPENROUTER_MODEL = "openrouter/free"
+OPENROUTER_APP_NAME = "Momentum TUG"
