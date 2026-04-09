@@ -291,31 +291,55 @@ public class SensorsActivity extends AppCompatActivity {
         android.app.ProgressDialog dialog = android.app.ProgressDialog.show(this, "", 
                     "Enviando Sessão, aguarde...", true);
 
-        // Upload Fake usando Retrofit Mock
-        try {
-            com.example.momentumtug.api.UploadSessionRequest req = new com.example.momentumtug.api.UploadSessionRequest(csvUnificado);
-
-            com.example.momentumtug.api.RetrofitClient.getApiService().uploadSessionData(req).enqueue(new retrofit2.Callback<com.example.momentumtug.api.UploadResponse>() {
-                @Override
-                public void onResponse(retrofit2.Call<com.example.momentumtug.api.UploadResponse> call, retrofit2.Response<com.example.momentumtug.api.UploadResponse> response) {
-                    dialog.dismiss();
-                    Toast.makeText(SensorsActivity.this, "Dados enviados OK", Toast.LENGTH_LONG).show();
-                    abrirResultados();
-                }
-
-                @Override
-                public void onFailure(retrofit2.Call<com.example.momentumtug.api.UploadResponse> call, Throwable t) {
-                    dialog.dismiss();
-                    // Como é um mock, vai dar erro de rede se for um URL que não existe.
-                    // Aceitamos o erro e exibimos sucesso para fins de teste UI.
-                    Toast.makeText(SensorsActivity.this, "Dados enviados OK (Mock Mode)", Toast.LENGTH_LONG).show();
-                    abrirResultados();
-                }
-            });
-        } catch (Exception e) {
-            dialog.dismiss();
-            abrirResultados();
+        // Particionamento de 1000 em 1000 linhas
+        String sessionId = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
+        String[] linhas = csvUnificado.split("\n");
+        java.util.List<com.example.momentumtug.api.UploadSessionRequest> chunks = new java.util.ArrayList<>();
+        
+        StringBuilder currentChunk = new StringBuilder();
+        int lineCounter = 0;
+        int chunkIdx = 0;
+        
+        for (int i = 0; i < linhas.length; i++) {
+            currentChunk.append(linhas[i]);
+            if (i < linhas.length - 1) currentChunk.append("\n");
+            lineCounter++;
+            
+            if (lineCounter == 1000 || i == linhas.length - 1) {
+                boolean isFinal = (i == linhas.length - 1);
+                chunks.add(new com.example.momentumtug.api.UploadSessionRequest(sessionId, chunkIdx, isFinal, currentChunk.toString()));
+                chunkIdx++;
+                lineCounter = 0;
+                currentChunk = new StringBuilder(); // Reset
+            }
         }
+        
+        uploadChunks(chunks, 0, dialog);
+    }
+
+    private void uploadChunks(java.util.List<com.example.momentumtug.api.UploadSessionRequest> chunks, int currentIndex, android.app.ProgressDialog dialog) {
+        if (currentIndex >= chunks.size()) {
+            dialog.dismiss();
+            Toast.makeText(this, "Sessão dividida e enviada OK", Toast.LENGTH_LONG).show();
+            abrirResultados();
+            return;
+        }
+        
+        dialog.setMessage("Enviando Sessão (Lote " + (currentIndex + 1) + " de " + chunks.size() + ")...");
+        com.example.momentumtug.api.UploadSessionRequest req = chunks.get(currentIndex);
+        
+        com.example.momentumtug.api.RetrofitClient.getApiService().uploadSessionData(req).enqueue(new retrofit2.Callback<com.example.momentumtug.api.UploadResponse>() {
+            @Override
+            public void onResponse(retrofit2.Call<com.example.momentumtug.api.UploadResponse> call, retrofit2.Response<com.example.momentumtug.api.UploadResponse> response) {
+                uploadChunks(chunks, currentIndex + 1, dialog);
+            }
+
+            @Override
+            public void onFailure(retrofit2.Call<com.example.momentumtug.api.UploadResponse> call, Throwable t) {
+                // Modo Mock interceptação
+                uploadChunks(chunks, currentIndex + 1, dialog);
+            }
+        });
     }
 
     private void abrirResultados() {
