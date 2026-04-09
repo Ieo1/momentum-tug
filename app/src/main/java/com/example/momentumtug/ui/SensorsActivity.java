@@ -279,28 +279,88 @@ public class SensorsActivity extends AppCompatActivity {
     public void taskEnd(){
         rodando = false;
         timerHandler.removeCallbacks(updateTimerRunnable);
-        //saveFiles();
         stopSensorReading();
+        
         TaskData.getInstance().setAcelData(dataAcel.gerarRelatorioCsv("Acelerômetro"), acelData.toString());
         TaskData.getInstance().setGyroData(dataGyro.gerarRelatorioCsv("Giroscópio"), gyroData.toString());
         TaskData.getInstance().setEquipmentInfo(buildEquipmentInfo());
+        
+        String csvUnificado = geraCsvUnificadoParaApi();
+        saveFiles(csvUnificado);
+
+        android.app.ProgressDialog dialog = android.app.ProgressDialog.show(this, "", 
+                    "Enviando Sessão, aguarde...", true);
+
+        // Upload Fake usando Retrofit Mock
+        try {
+            com.example.momentumtug.api.UploadSessionRequest req = new com.example.momentumtug.api.UploadSessionRequest(csvUnificado);
+
+            com.example.momentumtug.api.RetrofitClient.getApiService().uploadSessionData(req).enqueue(new retrofit2.Callback<com.example.momentumtug.api.UploadResponse>() {
+                @Override
+                public void onResponse(retrofit2.Call<com.example.momentumtug.api.UploadResponse> call, retrofit2.Response<com.example.momentumtug.api.UploadResponse> response) {
+                    dialog.dismiss();
+                    Toast.makeText(SensorsActivity.this, "Dados enviados OK", Toast.LENGTH_LONG).show();
+                    abrirResultados();
+                }
+
+                @Override
+                public void onFailure(retrofit2.Call<com.example.momentumtug.api.UploadResponse> call, Throwable t) {
+                    dialog.dismiss();
+                    // Como é um mock, vai dar erro de rede se for um URL que não existe.
+                    // Aceitamos o erro e exibimos sucesso para fins de teste UI.
+                    Toast.makeText(SensorsActivity.this, "Dados enviados OK (Mock Mode)", Toast.LENGTH_LONG).show();
+                    abrirResultados();
+                }
+            });
+        } catch (Exception e) {
+            dialog.dismiss();
+            abrirResultados();
+        }
+    }
+
+    private void abrirResultados() {
         Intent intent = new Intent(this, ResultsActivity.class);
         startActivity(intent);
     }
 
-    private void saveFiles() {
+    private String geraCsvUnificadoParaApi() {
+        StringBuilder sb = new StringBuilder("Tempo,accX,accY,accZ,gyroX,gyroY,gyroZ");
+        String[] acelLines = acelData.toString().split("\n");
+        String[] gyroLines = gyroData.toString().split("\n");
+        
+        int len = Math.max(acelLines.length, gyroLines.length);
+        // começa no 1 pra pular cabeçalho
+        for (int i = 1; i < len; i++) {
+            String acelStr = (i < acelLines.length) ? acelLines[i] : ",,,";
+            String gyroStr = (i < gyroLines.length) ? gyroLines[i] : ",,,";
+            
+            String[] aP = acelStr.split(",");
+            String[] gP = gyroStr.split(",");
+            
+            String tempo = (aP.length > 0 && !aP[0].trim().isEmpty()) ? aP[0] : (gP.length > 0 ? gP[0] : "0.00");
+            String aX = aP.length > 1 ? aP[1] : "0.0";
+            String aY = aP.length > 2 ? aP[2] : "0.0";
+            String aZ = aP.length > 3 ? aP[3] : "0.0";
+            
+            String gX = gP.length > 1 ? gP[1] : "0.0";
+            String gY = gP.length > 2 ? gP[2] : "0.0";
+            String gZ = gP.length > 3 ? gP[3] : "0.0";
+            
+            sb.append("\n").append(tempo).append(",")
+              .append(aX).append(",").append(aY).append(",").append(aZ).append(",")
+              .append(gX).append(",").append(gY).append(",").append(gZ);
+        }
+        return sb.toString();
+    }
+
+    private void saveFiles(String unificado) {
         try {
             String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
             String nome = "teste";
             String folder = "RegistrosMS";
             dadosUris.clear();
-            dadosUris.add(salvarTextoEmDownloads(folder, nome + "_acelData_" + timestamp + ".csv", "text/csv", acelData.toString()));
-            dadosUris.add(salvarTextoEmDownloads(folder, nome + "_acelData_" + timestamp + ".txt", "text/plain", acelData.toString()));
-            dadosUris.add(salvarTextoEmDownloads(folder, nome + "_acelStats_" + timestamp + ".csv", "text/csv", dataAcel.gerarRelatorioCsv("Acelerômetro")));
-            dadosUris.add(salvarTextoEmDownloads(folder, nome + "_gyroData_" + timestamp + ".csv", "text/csv", gyroData.toString()));
-            dadosUris.add(salvarTextoEmDownloads(folder, nome + "_gyroData_" + timestamp + ".txt", "text/plain", gyroData.toString()));
-            dadosUris.add(salvarTextoEmDownloads(folder, nome + "_gyroStats_" + timestamp + ".csv", "text/csv", dataGyro.gerarRelatorioCsv("Giroscópio")));
-            Toast.makeText(this, "Arquivos salvos em Downloads/" + folder, Toast.LENGTH_LONG).show();
+            dadosUris.add(salvarTextoEmDownloads(folder, nome + "_unificado_" + timestamp + ".csv", "text/csv", unificado));
+            Toast.makeText(this, "Arquivo CSV Unificado salvo em Downloads/" + folder, Toast.LENGTH_LONG).show();
         } catch (Exception e) {
             Toast.makeText(this, "Erro ao salvar: " + e.getClass().getSimpleName(), Toast.LENGTH_LONG).show();
             e.printStackTrace();

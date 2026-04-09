@@ -21,7 +21,7 @@ public class MainActivity extends AppCompatActivity{
 
     private TextView textLastUpdate;
 
-    private Button buttonOque, buttonInstruc, buttonRodar;
+    private Button buttonOque, buttonInstruc, buttonRodar, buttonValidar;
 
     @Override
     protected void onCreate (Bundle savedInstanteState){
@@ -48,6 +48,49 @@ public class MainActivity extends AppCompatActivity{
 
         buttonInstruc.setOnClickListener(view -> {
             openHelpAssistant("Como fazer o teste?");
+        });
+
+        buttonValidar.setOnClickListener(view -> {
+            boolean hasAcel = hasAccelerometer();
+            boolean hasGyro = hasGyroscope();
+
+            if (!hasAcel || !hasGyro) {
+                new AlertDialog.Builder(this)
+                        .setTitle("Sensores ausentes")
+                        .setMessage("Este aparelho não possui os sensores necessários.")
+                        .setPositiveButton("OK", null)
+                        .show();
+                return;
+            }
+
+            android.app.ProgressDialog dialog = android.app.ProgressDialog.show(this, "", 
+                    "Validando conexão, aguarde...", true);
+
+            com.example.momentumtug.api.ValidationRequest req = new com.example.momentumtug.api.ValidationRequest(
+                hasAcel, hasGyro, android.os.Build.MODEL
+            );
+
+            com.example.momentumtug.api.RetrofitClient.getApiService().validateDevice(req).enqueue(new retrofit2.Callback<com.example.momentumtug.api.ValidationResponse>() {
+                @Override
+                public void onResponse(retrofit2.Call<com.example.momentumtug.api.ValidationResponse> call, retrofit2.Response<com.example.momentumtug.api.ValidationResponse> response) {
+                    dialog.dismiss();
+                    new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("Validação OK")
+                        .setMessage("Conexão e sensores validados com sucesso!")
+                        .setPositiveButton("OK", null)
+                        .show();
+                }
+
+                @Override
+                public void onFailure(retrofit2.Call<com.example.momentumtug.api.ValidationResponse> call, Throwable t) {
+                    dialog.dismiss();
+                    new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("Modo Mock Local")
+                        .setMessage("Falha na rede (esperado no mock): " + t.getMessage() + "\n\nMas os sensores estão OK!")
+                        .setPositiveButton("OK", null)
+                        .show();
+                }
+            });
         });
 
         buttonRodar.setOnClickListener(view -> {
@@ -80,6 +123,7 @@ public class MainActivity extends AppCompatActivity{
     private void bindViews(){
         buttonOque = findViewById(R.id.button_main_oque);
         buttonInstruc = findViewById(R.id.button_main_instru);
+        buttonValidar = findViewById(R.id.button_main_validar);
         buttonRodar = findViewById(R.id.button_main_rodar);
         textLastUpdate = findViewById(R.id.textView_main_lastUpdate);
     }
