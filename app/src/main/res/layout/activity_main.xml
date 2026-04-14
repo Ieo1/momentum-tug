@@ -106,26 +106,8 @@
 
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/button_main_validar"
+        app:layout_constraintBottom_toTopOf="@id/button_main_rodar"
         app:layout_constraintTop_toBottomOf="@id/button_main_oque"/>
-
-    <Button
-        android:id="@+id/button_main_validar"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintWidth_percent="0.8"
-        android:text="Validar Conexão"
-        android:textColor="@color/momentumblue"
-        android:fontFamily="@font/poppins_semibold"
-        android:textSize="20sp"
-        android:background="@drawable/rounded_background"
-        app:backgroundTint="@null"
-        android:textAllCaps="false"
-
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/button_main_instru"
-        app:layout_constraintBottom_toTopOf="@id/button_main_rodar" />
 
     <Button
         android:id="@+id/button_main_rodar"
