@@ -2,7 +2,7 @@
 
 Aplicativo Android que usa o acelerômetro e o giroscópio do smartphone para registrar e analisar o teste **Timed Up and Go (TUG)**. Além do tempo total, o app mostra os sinais de movimento, os picos detectados e a duração estimada de cada fase.
 
-[Como executar](#como-executar) · [Processamento dos sinais](#processamento-dos-sinais) · [Guia do código](#guia-do-código) · [Assistente e privacidade](#assistente-e-privacidade)
+[Como executar](#como-executar) · [Processamento dos sinais](#processamento-dos-sinais) · [Guia do código](#guia-do-código) · [Créditos acadêmicos](#créditos-acadêmicos) · [Direitos de uso](#direitos-de-uso)
 
 ## Da coleta ao resultado
 
@@ -16,6 +16,8 @@ No percurso representado pelo app, a pessoa se levanta de uma cadeira, caminha t
 
 ## Como executar
 
+As instruções a seguir destinam-se a quem tem autorização para compilar e executar o aplicativo. Consulte os [direitos de uso](#direitos-de-uso).
+
 Use **JDK 17**, **Android SDK Platform 35** e o Gradle Wrapper incluído no repositório. Para realizar uma coleta, use um smartphone com **Android 8.0 (API 26) ou superior**, acelerômetro e giroscópio.
 
 ```sh
@@ -23,20 +25,20 @@ git clone https://github.com/Ieo1/momentum-tug.git
 cd momentum-tug
 ```
 
-Abra a pasta no Android Studio, aguarde a sincronização do Gradle e execute o módulo `app` no aparelho. A configuração padrão inclui o [assistente online](#assistente-e-privacidade).
+Abra a pasta no Android Studio, aguarde a sincronização do Gradle e execute o módulo `app` no aparelho.
 
-Para gerar um APK de depuração com o assistente **somente local** e executar os testes unitários, use um dos comandos abaixo na raiz do projeto.
+Para gerar um APK de depuração e executar os testes unitários, use um dos comandos abaixo na raiz do projeto.
 
 **Windows · PowerShell**
 
 ```powershell
-.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest "-PASSISTANT_PROXY_URL="
+.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest
 ```
 
 **Linux e macOS**
 
 ```sh
-./gradlew :app:assembleDebug :app:testDebugUnitTest -PASSISTANT_PROXY_URL=
+./gradlew :app:assembleDebug :app:testDebugUnitTest
 ```
 
 O APK é gerado em `app/build/outputs/apk/debug/app-debug.apk`.
@@ -60,14 +62,17 @@ O giroscópio delimita o intervalo em que o algoritmo procura os picos do aceler
 | Cronômetro, sinal sonoro e captura | [SensorsActivity.java](app/src/main/java/com/example/momentumtug/ui/SensorsActivity.java) |
 | Filtragem e detecção de eventos | [DataTransform.java](app/src/main/java/com/example/momentumtug/utility/DataManager/DataTransform.java) |
 | Durações, gráficos e exportação | [ResultsActivity.java](app/src/main/java/com/example/momentumtug/ui/ResultsActivity.java) e [GraphView.java](app/src/main/java/com/example/momentumtug/utility/Graphic/GraphView.java) |
-| Busca local e comunicação com o proxy | [AssistantKnowledgeBase.java](app/src/main/java/com/example/momentumtug/utility/Assistant/AssistantKnowledgeBase.java) e [AssistantProxyClient.java](app/src/main/java/com/example/momentumtug/utility/Assistant/AssistantProxyClient.java) |
 
-**Cobertura de testes** — O repositório inclui testes de exemplo. Eles não verificam a precisão dos eventos detectados nem as durações calculadas.
+## Créditos acadêmicos
 
-## Assistente e privacidade
+**Leandro Augusto de Almeida Costa** desenvolveu o Momentum TUG durante seu doutorado no Programa de Pós-Graduação em Doenças Tropicais do Núcleo de Medicina Tropical da **Universidade Federal do Pará (UFPA)**. A pesquisa foi realizada no Laboratório de Neurologia Tropical, sob orientação de **Givago da Silva Souza**.
 
-O assistente responde a dúvidas sobre o procedimento e o uso do aplicativo. O APK inclui uma [base de instruções](docs/assistant/base-instrucoes-assistente.md) para consultas locais quando o proxy está desativado ou indisponível.
+### Financiamento
 
-O arquivo [gradle.properties](gradle.properties) define uma URL de proxy por padrão. Ao consultar o serviço online, o app envia a pergunta, o histórico da conversa, trechos da base de instruções e a versão do aplicativo. As séries dos sensores não fazem parte dessa requisição. Evite incluir dados pessoais nas perguntas.
+O desenvolvedor agradece à CAPES pela concessão da bolsa de doutorado.
 
-Para usar seu próprio serviço, consulte a [configuração do assistente híbrido](docs/assistente-hibrido.md) e o [guia do proxy em Cloudflare Workers](backend/openrouter-proxy/README.md). Mantenha a chave do OpenRouter apenas no servidor.
+O presente trabalho foi realizado com apoio da Coordenação de Aperfeiçoamento de Pessoal de Nível Superior – Brasil (CAPES) – Código de Financiamento 001.
+
+## Direitos de uso
+
+O código-fonte está disponível para consulta pública e análise dos métodos da pesquisa. Para usos além dos permitidos pela legislação aplicável ou pelos termos do GitHub, solicite autorização aos titulares dos direitos. Consulte o [aviso de direitos reservados](LICENSE).

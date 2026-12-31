@@ -10,8 +10,6 @@ val gitLastUpdate: String = runCatching {
     process.inputStream.bufferedReader().readText().trim().ifBlank { "indisponível" }
 }.getOrElse { "indisponível" }
 
-val assistantProxyUrl: String = providers.gradleProperty("ASSISTANT_PROXY_URL").orNull ?: ""
-
 android {
     namespace = "com.example.momentumtug"
     compileSdk = 35
@@ -23,7 +21,6 @@ android {
         versionCode = 1
         versionName = "1.0"
         buildConfigField("String", "LAST_CODE_UPDATE", "\"$gitLastUpdate\"")
-        buildConfigField("String", "ASSISTANT_PROXY_URL", "\"$assistantProxyUrl\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -40,12 +37,6 @@ android {
 
     buildFeatures {
         buildConfig = true
-    }
-
-    sourceSets {
-        getByName("main") {
-            assets.srcDir("../docs/assistant")
-        }
     }
 
     compileOptions {

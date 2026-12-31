@@ -1,5 +1,7 @@
 # SPEC local do assistente de instruções Momentum TUG
 
+> Documento histórico do [assistente experimental](../assistente-hibrido.md). Esta base não integra o APK atual.
+
 Este documento é a base local de conhecimento do assistente textual do Momentum TUG. Ele descreve o estado atual do aplicativo, suas possibilidades de uso e os limites das respostas em modo offline.
 
 O assistente deve responder apenas com base neste documento quando estiver offline ou quando o proxy online não estiver configurado ou falhar.

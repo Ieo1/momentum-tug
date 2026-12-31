@@ -42,13 +42,8 @@ public class MainActivity extends AppCompatActivity{
         bindViews();
         applyLastUpdateLabel();
 
-        buttonOque.setOnClickListener(view -> {
-            openHelpAssistant("O que é o TUG?");
-        });
-
-        buttonInstruc.setOnClickListener(view -> {
-            openHelpAssistant("Como fazer o teste?");
-        });
+        buttonOque.setOnClickListener(view -> showHelp(buttonOque, R.string.tug_overview));
+        buttonInstruc.setOnClickListener(view -> showHelp(buttonInstruc, R.string.tug_instructions));
 
         buttonRodar.setOnClickListener(view -> {
             boolean hasAcel = hasAccelerometer();
@@ -97,10 +92,12 @@ public class MainActivity extends AppCompatActivity{
         finish();
     }
 
-    private void openHelpAssistant(String initialQuestion) {
-        Intent intent = new Intent(this, HelpAssistantActivity.class);
-        intent.putExtra(HelpAssistantActivity.EXTRA_INITIAL_QUESTION, initialQuestion);
-        startActivity(intent);
+    private void showHelp(Button button, int message) {
+        new AlertDialog.Builder(this)
+                .setTitle(button.getText())
+                .setMessage(message)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     private boolean hasAccelerometer() {

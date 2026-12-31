@@ -1,5 +1,7 @@
 # Momentum TUG Assistant Proxy
 
+> Este serviço pertence ao [protótipo de assistente](../../docs/assistente-hibrido.md). O aplicativo atual não usa o proxy.
+
 Proxy Cloudflare Worker para manter a chave do OpenRouter fora do APK.
 
 ## Endpoints

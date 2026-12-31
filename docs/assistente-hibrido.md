@@ -1,5 +1,7 @@
 # Assistente híbrido de instruções
 
+> **Experimento arquivado.** O aplicativo atual usa instruções locais fixas. O código Android do protótipo está em [experiments/assistant](../experiments/assistant/), fora da compilação. A descrição e os comandos abaixo são históricos. Configurar a URL do proxy não ativa o chat nesta versão.
+
 ## Visão geral
 
 O assistente do Momentum TUG usa primeiro uma base local mantida em `docs/assistant/base-instrucoes-assistente.md` e empacotada no APK como asset. Quando `ASSISTANT_PROXY_URL` está configurada, o app tenta consultar um proxy online e usa a resposta local como fallback.

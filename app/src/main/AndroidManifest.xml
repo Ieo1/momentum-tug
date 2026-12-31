@@ -4,7 +4,6 @@
 
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28"/>
-    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"
@@ -44,11 +43,6 @@
             android:theme="@style/FullscreenTheme"
         />
 
-        <activity
-            android:name=".ui.HelpAssistantActivity"
-            android:exported="false"
-            android:theme="@style/FullscreenTheme" />
-        
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

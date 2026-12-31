@@ -1,4 +1,6 @@
 <resources>
     <string name="app_name">Momentum TUG</string>
     <string name="last_update_label">Última atualização: %1$s</string>
+    <string name="tug_overview">O Timed Up and Go (TUG) é um teste de mobilidade. A pessoa se levanta de uma cadeira, caminha três metros, gira, volta à cadeira e se senta.\n\nO Momentum TUG usa o acelerômetro e o giroscópio do celular para estimar o tempo total e a duração das fases do movimento.</string>
+    <string name="tug_instructions">1. Com a pessoa sentada, toque em “Rodar o teste” e depois em “Iniciar”.\n\n2. Aguarde o sinal sonoro em repouso. Ele toca após cerca de cinco segundos.\n\n3. Após o sinal, a pessoa deve se levantar, caminhar três metros, girar, retornar à cadeira, girar novamente e se sentar.\n\n4. Quando a pessoa estiver sentada, toque em “Encerrar” para ver os resultados.</string>
 </resources>
